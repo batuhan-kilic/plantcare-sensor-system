@@ -7,6 +7,6 @@ public class DemoPlantCareUsage {
     // Konfiguration des Sensor Aktivieren
     SensorConfig config = new SensorConfig(true,true,true);
     // Idealebedingungen der Pflanze
-    IdealCondition
+    IdealCondition idealCondition = new IdealCondition();
   }
 }
