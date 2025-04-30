@@ -12,7 +12,7 @@ public class DemoPlantCareUsage {
     SensorConfig config = new SensorConfig(true,true,true);
 
     // Idealebedingungen der Pflanze
-<<<<<<< HEAD
+
     IdealCondition ideal = new IdealCondition(40.0, 25.0, 18.0, 10.0, 15.0);
 
     // PlantCareService Fassade noch nicht implememntiert
@@ -26,8 +26,7 @@ public class DemoPlantCareUsage {
 
     // Warnings werden abgerufen
 
-=======
     IdealCondition idealCondition = new IdealCondition();
->>>>>>> 39bba7d03db7df15733334025a4a1ce361582761
+
   }
 }
