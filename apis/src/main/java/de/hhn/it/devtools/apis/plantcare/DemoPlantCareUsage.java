@@ -9,24 +9,16 @@ public class DemoPlantCareUsage {
     Plant plant = new Plant("Tulpe");
 
     // Konfiguration des Sensor Aktivieren
-    SensorConfig config = new SensorConfig(true,true,true);
+    PlantCareSensor config = new PlantCareSensor(true,true,true);
 
-    // Idealebedingungen der Pflanze
-
-    IdealCondition ideal = new IdealCondition(40.0, 25.0, 18.0, 10.0, 15.0);
-
-    // PlantCareService Fassade noch nicht implememntiert
+    // PlantCareService Fassade noch nicht Implementiert
     PlantCareService service = null;
 
+
     // Pflanze wird registriert/erstellt
-
     // Aktuelle Bedingungen werden simuliert
-
     // Zustände werden überprüft
-
     // Warnings werden abgerufen
-
-    IdealCondition idealCondition = new IdealCondition();
 
   }
 }
