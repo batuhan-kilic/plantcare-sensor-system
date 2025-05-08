@@ -2,7 +2,10 @@ package de.hhn.it.devtools.apis.plantcare;
 
 /**
  * DemoPlantCareUsage zeigt an wie die PlantCareService Klasse genutzt werden wird/soll.
+ *
+ * @
  */
+
 public class DemoPlantCareUsage {
   public static void main(String[] args) {
     // Pflanze wird angelegt
