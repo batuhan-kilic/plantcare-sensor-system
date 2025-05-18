@@ -20,9 +20,7 @@ public record IdealCondition(double maxTemperature, double minTemperature, doubl
    */
 
   public boolean isWithinIdeal(PlantCondition current) {
-    return current.Temperature() >= minTemperature && current.Temperature() <= maxTemperature
-        && Math.abs(current.moisture() - idealMoisture) <= 10
-        && Math.abs(current.light() - idealLight) <= 15;
+    return current.Temperature() >= minTemperature && current.Temperature() <= maxTemperature && Math.abs(current.moisture() - idealMoisture) <= 10 && Math.abs(current.light() - idealLight) <= 15;
   }
   @Override
   public String toString() {
