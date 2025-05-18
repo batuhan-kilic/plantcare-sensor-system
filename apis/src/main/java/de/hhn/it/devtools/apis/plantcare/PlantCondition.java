@@ -8,4 +8,9 @@ package de.hhn.it.devtools.apis.plantcare;
  * @param light der aktuelle Lichtwert in Prozent
  */
 
-public record PlantCondition(double Temperature, double moisture, double light) {}
+public record PlantCondition(double Temperature, double moisture, double light) {
+  @Override
+  public String toString() {
+    return String.format("%.1fC | %.1f%% | %.1f%%", Temperature, moisture, light);
+  }
+}
