@@ -1,5 +1,6 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
+import de.hhn.it.devtools.apis.plantcare.Plant;
 import java.io.IOException;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;

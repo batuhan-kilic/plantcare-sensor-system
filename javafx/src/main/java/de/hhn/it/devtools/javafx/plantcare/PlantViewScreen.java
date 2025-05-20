@@ -16,87 +16,108 @@ import javafx.scene.shape.Circle;
  */
 public class PlantViewScreen extends HBox {
 
-    public PlantViewScreen(Plant plant) {
-        setSpacing(20);
-        setPadding(new Insets(20));
+  private Plant plant;
+  private static PlantViewScreen currentInstance;
 
-        // ==== LINKE SEITE ====
-        VBox leftPane = new VBox(15);
-        leftPane.setPrefWidth(600);
+  public PlantViewScreen(Plant plant) {
+    this.plant = plant;
+    currentInstance = this;
 
-        Label name = new Label(plant.getName().toUpperCase());
-        name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
-        Label location = new Label("Location: " + plant.getLocation());
+    setSpacing(20);
+    setPadding(new Insets(20));
 
-        ImageView image = new ImageView(new Image("file:src/main/resources/tulpe.jpg", 300, 180, true, true));
+    // ==== LINKE SEITE ====
+    VBox leftPane = new VBox(15);
+    leftPane.setPrefWidth(600);
 
-        HBox ampeln = new HBox(30,
-                createAmpel("Temperature", Color.YELLOW),
-                createAmpel("Moisture", Color.RED),
-                createAmpel("Light", Color.GREEN)
-        );
-        ampeln.setAlignment(Pos.CENTER);
+    Label name = new Label(plant.getName().toUpperCase());
+    name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+    Label location = new Label("Location: " + plant.getLocation());
 
-        Label warning = new Label("⚠️ Pflegehinweis: Standort prüfen oder gießen!");
-        warning.setStyle("-fx-background-color: lightgray; -fx-padding: 10;");
+    ImageView image =
+        new ImageView(new Image("file:src/main/resources/tulpe.jpg", 300, 180, true, true));
 
-        CategoryAxis xAxis = new CategoryAxis();
-        NumberAxis yAxis = new NumberAxis();
-        BarChart<String, Number> chart = new BarChart<>(xAxis, yAxis);
-        chart.setTitle("Sensorverlauf");
-        xAxis.setLabel("Zeit");
-        yAxis.setLabel("Wert");
-        chart.setPrefHeight(250);
+    HBox ampeln = new HBox(30,
+        createAmpel("Temperature", Color.YELLOW),
+        createAmpel("Moisture", Color.RED),
+        createAmpel("Light", Color.GREEN)
+    );
+    ampeln.setAlignment(Pos.CENTER);
 
-        XYChart.Series<String, Number> moistureSeries = new XYChart.Series<>();
-        moistureSeries.setName("Moisture");
-        moistureSeries.getData().add(new XYChart.Data<>("Heute", 45));
-        chart.getData().add(moistureSeries);
+    Label warning = new Label("⚠️ Pflegehinweis: Standort prüfen oder gießen!");
+    warning.setStyle("-fx-background-color: lightgray; -fx-padding: 10;");
 
-        leftPane.getChildren().addAll(name, location, image, ampeln, warning, chart);
+    CategoryAxis xAxis = new CategoryAxis();
+    NumberAxis yAxis = new NumberAxis();
+    BarChart<String, Number> chart = new BarChart<>(xAxis, yAxis);
+    chart.setTitle("Sensorverlauf");
+    xAxis.setLabel("Zeit");
+    yAxis.setLabel("Wert");
+    chart.setPrefHeight(250);
 
-        // ==== RECHTE SEITE ====
-        VBox rightPane = new VBox(15);
-        rightPane.setPrefWidth(450);
+    XYChart.Series<String, Number> moistureSeries = new XYChart.Series<>();
+    moistureSeries.setName("Moisture");
+    moistureSeries.getData().add(new XYChart.Data<>("Heute", 45));
+    chart.getData().add(moistureSeries);
 
-        Label controlsTitle = new Label("PLANT CONTROLS");
-        controlsTitle.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+    leftPane.getChildren().addAll(name, location, image, ampeln, warning, chart);
 
-        HBox buttonsTop = new HBox(10);
-        Button backButton = new Button("⬅ GO BACK");
-        backButton.setOnAction(e -> SceneNavigator.switchScene(new PlantOverview().getScene()));
-        Button removeButton = new Button("❌ REMOVE PLANT");
-        buttonsTop.getChildren().addAll(backButton, removeButton);
+    // ==== RECHTE SEITE ====
+    VBox rightPane = new VBox(15);
+    rightPane.setPrefWidth(450);
 
-        Button waterButton = new Button("💧 WATER PLANT");
-        waterButton.setMaxWidth(Double.MAX_VALUE);
+    Label controlsTitle = new Label("PLANT CONTROLS");
+    controlsTitle.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
 
-        GridPane ideal = new GridPane();
-        ideal.setHgap(10);
-        ideal.setVgap(10);
-        ideal.add(new Label("Ideal Temperature:"), 0, 0);
-        ideal.add(new Label(plant.getSpecies().getIdealTemperature()), 1, 0);
-        ideal.add(new Label("Ideal Moisture:"), 0, 1);
-        ideal.add(new Label(plant.getSpecies().getIdealMoisture()), 1, 1);
-        ideal.add(new Label("Ideal Light:"), 0, 2);
-        ideal.add(new Label(plant.getSpecies().getIdealLight()), 1, 2);
+    HBox buttonsTop = new HBox(10);
+    Button backButton = new Button("⬅ GO BACK");
+    backButton.setOnAction(e -> SceneNavigator.switchScene(new PlantOverview().getScene()));
+    Button removeButton = new Button("❌ REMOVE PLANT");
+    buttonsTop.getChildren().addAll(backButton, removeButton);
 
-        TextArea pflegeText = new TextArea("💧 Pflegehinweise kommen noch ...");
-        pflegeText.setWrapText(true);
-        pflegeText.setEditable(false);
-        pflegeText.setPrefRowCount(8);
+    Button waterButton = new Button("💧 WATER PLANT");
+    waterButton.setMaxWidth(Double.MAX_VALUE);
 
-        rightPane.getChildren().addAll(controlsTitle, buttonsTop, waterButton, ideal, pflegeText);
-        rightPane.setAlignment(Pos.TOP_LEFT);
+    GridPane ideal = new GridPane();
+    ideal.setHgap(10);
+    ideal.setVgap(10);
+    ideal.add(new Label("Ideal Temperature:"), 0, 0);
+    ideal.add(new Label(plant.getSpecies().getIdealTemperature()), 1, 0);
+    ideal.add(new Label("Ideal Moisture:"), 0, 1);
+    ideal.add(new Label(plant.getSpecies().getIdealMoisture()), 1, 1);
+    ideal.add(new Label("Ideal Light:"), 0, 2);
+    ideal.add(new Label(plant.getSpecies().getIdealLight()), 1, 2);
 
-        getChildren().addAll(leftPane, rightPane);
-    }
+    TextArea pflegeText = new TextArea("💧 Pflegehinweise kommen noch ...");
+    pflegeText.setWrapText(true);
+    pflegeText.setEditable(false);
+    pflegeText.setPrefRowCount(8);
 
-    private VBox createAmpel(String label, Color color) {
-        Circle circle = new Circle(15, color);
-        Label l = new Label(label);
-        VBox box = new VBox(5, circle, l);
-        box.setAlignment(Pos.CENTER);
-        return box;
-    }
+    rightPane.getChildren().addAll(controlsTitle, buttonsTop, waterButton, ideal, pflegeText);
+    rightPane.setAlignment(Pos.TOP_LEFT);
+
+    getChildren().addAll(leftPane, rightPane);
+  }
+
+  private VBox createAmpel(String label, Color color) {
+    Circle circle = new Circle(15, color);
+    Label l = new Label(label);
+    VBox box = new VBox(5, circle, l);
+    box.setAlignment(Pos.CENTER);
+    return box;
+  }
+
+  public void setWeatherCondition(int i) {
+  }
+
+  public void setTimeOfDay(int i) {
+  }
+
+  public static PlantViewScreen getCurrentInstance() {
+    return currentInstance;
+  }
+
+  public String getPlantName() {
+    return plant.getName();
+  }
 }

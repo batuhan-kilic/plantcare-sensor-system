@@ -21,10 +21,19 @@
             </children>
         </VBox>
 
-        <!-- RIGHT: sliders to drive current conditions -->
         <AnchorPane fx:id="controlsPane" prefWidth="400">
             <VBox alignment="TOP_CENTER" spacing="20" AnchorPane.leftAnchor="20" AnchorPane.rightAnchor="20"
                   AnchorPane.topAnchor="20">
+
+                <Label fx:id="plantNameLabel"
+                       text="No plant selected"
+                       styleClass="plant-name-label">
+                    <font>
+                        <Font size="18"/>
+                    </font>
+                </Label>
+
+
                 <Label styleClass="screen-title" text="Control Interface" textAlignment="CENTER">
                     <font>
                         <Font size="24.0"/>
