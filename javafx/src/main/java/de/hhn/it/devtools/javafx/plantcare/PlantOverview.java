@@ -73,16 +73,23 @@ public class PlantOverview {
         addBtn.setStyle("-fx-background-color: black; -fx-text-fill: white;");
         addBtn.setOnAction(e -> {
             String name = nameField.getText();
+            String location = locationField.getText(); // ✅ NEU: Standort auslesen
+            String idealTemp = minTemp.getText();
+            String idealMoisture = idealMoist.getText();
+            String idealLightValue = idealLight.getText();
+
             if (name.isEmpty()) return;
 
             double minMoisture = 30;
             int interval = 3;
             PlantCareInstruction careInstruction = new PlantCareInstruction(minMoisture, interval);
-            PlantSpecies species = new PlantSpecies(name, careInstruction);
-            Plant plant = new Plant(name, species);
+            PlantSpecies species = new PlantSpecies(name, careInstruction, idealTemp, idealMoisture, idealLightValue);
+
+            Plant plant = new Plant(name, species, location); // ✅ NEU: richtiger Konstruktor
             PlantManagerSingleton.getInstance().addPlant(plant);
             refreshPlantGrid();
         });
+
 
         GridPane grid = new GridPane();
         grid.setHgap(10);

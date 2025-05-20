@@ -4,11 +4,13 @@ public class Plant {
     private final String name;
     private final PlantSpecies species;
     private double moistureLevel;
+    private String location;
 
-    public Plant(String name, PlantSpecies species) {
+    public Plant(String name, PlantSpecies species, String location) {
         this.name = name;
         this.species = species;
         this.moistureLevel = 100.0;
+        this.location = location;
     }
 
     public String getName() { return name; }
@@ -17,6 +19,10 @@ public class Plant {
 
     public void setMoistureLevel(double level) {
         this.moistureLevel = Math.max(0, Math.min(100, level));
+    }
+
+    public String getLocation() {
+        return location;
     }
 
     public boolean needsWatering() {

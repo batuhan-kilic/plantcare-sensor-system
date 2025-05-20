@@ -1,4 +1,3 @@
-// Datei: AddPlantForm.java
 package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.*;
@@ -18,6 +17,7 @@ public class AddPlantForm {
 
     public AddPlantForm() {
         root.setPadding(new Insets(20));
+
         Label title = new Label("PLANT CONTROLS");
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
 
@@ -27,7 +27,7 @@ public class AddPlantForm {
         TextField locationField = new TextField();
         locationField.setPromptText("Location");
 
-        // Image Upload
+        // Bild-Upload
         ImageView preview = new ImageView();
         preview.setFitWidth(150);
         preview.setFitHeight(100);
@@ -42,7 +42,7 @@ public class AddPlantForm {
             }
         });
 
-        Button sensorBtn = new Button("Assign Sensors"); // Placeholder
+        Button sensorBtn = new Button("Assign Sensors"); // optional
 
         TextField minTemp = new TextField("10");
         TextField maxTemp = new TextField("25");
@@ -57,17 +57,19 @@ public class AddPlantForm {
         addBtn.setOnAction(e -> {
             String name = nameField.getText();
             String location = locationField.getText();
-            double minMoist = Double.parseDouble(idealMoisture.getText());
-            int wateringDays = 3;
-            PlantCareInstruction care = new PlantCareInstruction(minMoist, wateringDays);
-            PlantSpecies species = new PlantSpecies(name, care);
-            Plant plant = new Plant(name, species);
+            String idealTemp = minTemp.getText();
+            String idealMoistureValue = idealMoisture.getText();
+            String idealLightValue = idealLight.getText();
 
-            // Füge Pflanze dem Manager hinzu
-            PlantManager manager = new PlantManager();
-            manager.addPlant(plant);
+            if (name.isEmpty()) return;
 
-            // Gehe zurück zur Übersicht
+            double minMoisture = 30;
+            int interval = 3;
+            PlantCareInstruction careInstruction = new PlantCareInstruction(minMoisture, interval);
+            PlantSpecies species = new PlantSpecies(name, careInstruction, idealTemp, idealMoistureValue, idealLightValue);
+
+            Plant plant = new Plant(name, species, location);
+            PlantManagerSingleton.getInstance().addPlant(plant);
             SceneNavigator.switchScene(new PlantOverview().getScene());
         });
 
@@ -84,14 +86,16 @@ public class AddPlantForm {
         grid.add(idealMoisture, 1, 3);
 
         root.getChildren().addAll(
-                title,
-                nameField, locationField,
-                uploadBtn, preview,
-                sensorBtn,
-                grid,
-                new Label("Custom Care Instructions:"),
-                careInstructions,
-                addBtn
+            title,
+            nameField,
+            locationField,
+            uploadBtn,
+            preview,
+            sensorBtn,
+            grid,
+            new Label("Custom Care Instructions:"),
+            careInstructions,
+            addBtn
         );
     }
 

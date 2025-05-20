@@ -1,6 +1,7 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
 import javafx.application.Application;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class MainUI extends Application {

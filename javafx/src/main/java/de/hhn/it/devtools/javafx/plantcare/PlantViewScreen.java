@@ -26,7 +26,7 @@ public class PlantViewScreen extends HBox {
 
         Label name = new Label(plant.getName().toUpperCase());
         name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
-        Label location = new Label("Location: 🌿 (kommt noch...)");
+        Label location = new Label("Location: " + plant.getLocation());
 
         ImageView image = new ImageView(new Image("file:src/main/resources/tulpe.jpg", 300, 180, true, true));
 
@@ -75,11 +75,11 @@ public class PlantViewScreen extends HBox {
         ideal.setHgap(10);
         ideal.setVgap(10);
         ideal.add(new Label("Ideal Temperature:"), 0, 0);
-        ideal.add(new Label("10–25°C"), 1, 0);
+        ideal.add(new Label(plant.getSpecies().getIdealTemperature()), 1, 0);
         ideal.add(new Label("Ideal Moisture:"), 0, 1);
-        ideal.add(new Label("Not too moist"), 1, 1);
+        ideal.add(new Label(plant.getSpecies().getIdealMoisture()), 1, 1);
         ideal.add(new Label("Ideal Light:"), 0, 2);
-        ideal.add(new Label("6h of Light a day"), 1, 2);
+        ideal.add(new Label(plant.getSpecies().getIdealLight()), 1, 2);
 
         TextArea pflegeText = new TextArea("💧 Pflegehinweise kommen noch ...");
         pflegeText.setWrapText(true);
