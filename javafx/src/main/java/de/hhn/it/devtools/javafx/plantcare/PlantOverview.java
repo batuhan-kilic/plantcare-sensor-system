@@ -131,8 +131,9 @@ public class PlantOverview {
 
         Button openButton = new Button("Open");
         openButton.setOnAction(e -> {
-            PlantDetailView detailView = new PlantDetailView(plant);
-            SceneNavigator.switchScene(detailView.getScene());
+            ScrollPane scroll = new ScrollPane(new PlantViewScreen(plant));
+            scroll.setFitToWidth(true);
+            SceneNavigator.switchScene(new Scene(scroll, 1000, 600));
         });
         card.getChildren().add(openButton);
 
