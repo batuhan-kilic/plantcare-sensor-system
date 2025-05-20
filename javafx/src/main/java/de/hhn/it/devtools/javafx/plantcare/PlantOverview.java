@@ -1,4 +1,3 @@
-// Datei: PlantOverview.java
 package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.*;

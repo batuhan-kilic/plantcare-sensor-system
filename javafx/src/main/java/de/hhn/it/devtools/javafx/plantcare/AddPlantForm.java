@@ -27,7 +27,6 @@ public class AddPlantForm {
         TextField locationField = new TextField();
         locationField.setPromptText("Location");
 
-        // Bild-Upload
         ImageView preview = new ImageView();
         preview.setFitWidth(150);
         preview.setFitHeight(100);

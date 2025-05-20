@@ -1,4 +1,3 @@
-// Datei: PlantCareInstruction.java
 package de.hhn.it.devtools.apis.plantcare;
 
 public class PlantCareInstruction {

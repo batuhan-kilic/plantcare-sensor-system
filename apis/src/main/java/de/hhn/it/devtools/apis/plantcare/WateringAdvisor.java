@@ -1,4 +1,3 @@
-// Datei: WateringAdvisor.java
 package de.hhn.it.devtools.apis.plantcare;
 
 public class WateringAdvisor {

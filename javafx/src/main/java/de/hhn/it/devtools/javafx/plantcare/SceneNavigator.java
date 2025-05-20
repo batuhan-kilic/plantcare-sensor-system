@@ -1,4 +1,3 @@
-// Datei: SceneNavigator.java
 package de.hhn.it.devtools.javafx.plantcare;
 
 import javafx.scene.Scene;

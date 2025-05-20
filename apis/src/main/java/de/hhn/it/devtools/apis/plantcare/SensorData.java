@@ -1,4 +1,3 @@
-// Datei: SensorData.java
 package de.hhn.it.devtools.apis.plantcare;
 
 import java.time.LocalDateTime;

@@ -1,4 +1,3 @@
-// Datei: TimeManager.java
 package de.hhn.it.devtools.apis.plantcare;
 
 import java.util.Timer;

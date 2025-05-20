@@ -1,4 +1,3 @@
-// Datei: LightSensor.java
 package de.hhn.it.devtools.apis.plantcare;
 
 public class LightSensor implements Sensor {

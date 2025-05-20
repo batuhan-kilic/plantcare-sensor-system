@@ -1,5 +1,3 @@
-// 📦 Modul: javafx
-// Datei: ScenarioSelector.java
 package de.hhn.it.devtools.javafx.plantcare;
 
 import javafx.scene.control.ComboBox;

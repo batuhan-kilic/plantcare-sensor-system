@@ -1,4 +1,3 @@
-// Datei: MoistureSensor.java
 package de.hhn.it.devtools.apis.plantcare;
 
 public class MoistureSensor implements Sensor {
