@@ -12,7 +12,6 @@ public class AddPlantDialog extends Dialog<Plant> {
     private TextField intervalField;
     private TextField tempField;
     private TextField moistureTextField;
-    private TextField lightField;
     private TextField locationField;
 
     public AddPlantDialog() {
@@ -25,7 +24,6 @@ public class AddPlantDialog extends Dialog<Plant> {
         locationField = new TextField();
         tempField = new TextField();
         moistureTextField = new TextField();
-        lightField = new TextField();
         nameField = new TextField();
         speciesField = new TextField();
         minMoistureField = new TextField();
@@ -50,8 +48,6 @@ public class AddPlantDialog extends Dialog<Plant> {
         grid.add(tempField, 1, 4);
         grid.add(new Label("Ideal-Feuchtigkeit:"), 0, 5);
         grid.add(moistureTextField, 1, 5);
-        grid.add(new Label("Ideal-Licht:"), 0, 6);
-        grid.add(lightField, 1, 6);
 
         getDialogPane().setContent(grid);
 
@@ -68,9 +64,8 @@ public class AddPlantDialog extends Dialog<Plant> {
                         PlantCareInstruction instruction = new PlantCareInstruction(minMoisture, interval);
                         String idealTemp = tempField.getText();
                         String idealMoisture = moistureTextField.getText();
-                        String idealLight = lightField.getText();
 
-                        PlantSpecies species = new PlantSpecies(speciesName, instruction, idealTemp, idealMoisture, idealLight);
+                        PlantSpecies species = new PlantSpecies(speciesName, instruction, idealTemp, idealMoisture);
 
                         String location = locationField.getText();
                         return new Plant(name, species, location);
