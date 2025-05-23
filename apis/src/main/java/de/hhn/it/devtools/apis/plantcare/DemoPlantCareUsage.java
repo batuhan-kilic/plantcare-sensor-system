@@ -16,7 +16,8 @@ public class DemoPlantCareUsage {
     Plant plant = new Plant("Tulpe");
 
     // Konfiguration des Sensor Aktivieren
-    PlantCareSensor sensorConfig = new PlantCareSensor(true,true,true);
+    MoistureSensor sensorConfig = new MoistureSensor(true);
+    TemperatureSensor sensorConfig = new TemperatureSensor(true);
 
     // Pflegeprofil auswählen
     CareInstruction profile = PlantProfile.plantProfile();
