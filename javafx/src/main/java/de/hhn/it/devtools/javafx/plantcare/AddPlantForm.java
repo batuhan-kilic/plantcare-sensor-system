@@ -1,6 +1,7 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.*;
+import de.hhn.it.devtools.components.plantcare.PlantManagerSingleton;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;

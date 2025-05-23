@@ -1,6 +1,7 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.*;
+import de.hhn.it.devtools.components.plantcare.PlantCareServiceImpl;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 

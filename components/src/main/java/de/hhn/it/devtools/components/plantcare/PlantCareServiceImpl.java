@@ -1,4 +1,4 @@
-package de.hhn.it.devtools.javafx.plantcare;
+package de.hhn.it.devtools.components.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.*;
 
