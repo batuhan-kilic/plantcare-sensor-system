@@ -29,7 +29,7 @@ public class DemoPlantCareUsage {
     System.out.println("Aktueller Zustand: " + condition);
 
     //ideale Bedingungen werden abgeleitet
-    IdealCondition ideal = new IdealCondition(profile.getMaxTemperature(), profile.getMinTemperature(), profile.getIdealMoisture(), profile.getIdealLight());
+    IdealCondition ideal = new IdealCondition(profile.getMaxTemperature(), profile.getMinTemperature(), profile.getIdealMoisture());
 
     //Gesundheitszustand wird abgefragt
     boolean healthy = service.isHealthy(condition, ideal);

@@ -6,10 +6,9 @@ package de.hhn.it.devtools.apis.plantcare;
  * @param maxTemperature maximale ideale temperatur.
  * @param minTemperature minimale ideale temperatur.
  * @param idealMoisture ideale Feuchtigkeit.
- * @param idealLight ideale Helligkeit.
  */
 
-public record IdealCondition(double maxTemperature, double minTemperature, double idealMoisture, double idealLight){
+public record IdealCondition(double maxTemperature, double minTemperature, double idealMoisture){
 
 
   /**
@@ -20,10 +19,10 @@ public record IdealCondition(double maxTemperature, double minTemperature, doubl
    */
 
   public boolean isWithinIdeal(PlantCondition current) {
-    return current.Temperature() >= minTemperature && current.Temperature() <= maxTemperature && Math.abs(current.moisture() - idealMoisture) <= 10 && Math.abs(current.light() - idealLight) <= 15;
+    return current.Temperature() >= minTemperature && current.Temperature() <= maxTemperature && Math.abs(current.moisture() - idealMoisture) <= 10) <= 15;
   }
   @Override
   public String toString() {
-    return String.format("Ideal: %.1f-%.1f°C | %.1f%% | %.1f%%", minTemperature, maxTemperature, idealMoisture, idealLight);
+    return String.format("Ideal: %.1f-%.1f°C | %.1f%% | %.1f%%", minTemperature, maxTemperature, idealMoisture,);
   }
 }

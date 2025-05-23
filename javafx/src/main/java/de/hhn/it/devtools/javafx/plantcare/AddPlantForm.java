@@ -46,7 +46,6 @@ public class AddPlantForm {
 
         TextField minTemp = new TextField("10");
         TextField maxTemp = new TextField("25");
-        TextField idealLight = new TextField("6h of Light");
         TextField idealMoisture = new TextField("50");
 
         TextArea careInstructions = new TextArea();
@@ -59,14 +58,13 @@ public class AddPlantForm {
             String location = locationField.getText();
             String idealTemp = minTemp.getText();
             String idealMoistureValue = idealMoisture.getText();
-            String idealLightValue = idealLight.getText();
 
             if (name.isEmpty()) return;
 
             double minMoisture = 30;
             int interval = 3;
             PlantCareInstruction careInstruction = new PlantCareInstruction(minMoisture, interval);
-            PlantSpecies species = new PlantSpecies(name, careInstruction, idealTemp, idealMoistureValue, idealLightValue);
+            PlantSpecies species = new PlantSpecies(name, careInstruction, idealTemp, idealMoistureValue);
 
             Plant plant = new Plant(name, species, location);
             PlantManagerSingleton.getInstance().addPlant(plant);
@@ -80,8 +78,6 @@ public class AddPlantForm {
         grid.add(minTemp, 1, 0);
         grid.add(new Label("Max Temperature:"), 0, 1);
         grid.add(maxTemp, 1, 1);
-        grid.add(new Label("Ideal Light:"), 0, 2);
-        grid.add(idealLight, 1, 2);
         grid.add(new Label("Ideal Moisture:"), 0, 3);
         grid.add(idealMoisture, 1, 3);
 

@@ -5,16 +5,14 @@ public class PlantSpecies {
     private final PlantCareInstruction careInstruction;
     private String idealTemperature;
     private String idealMoisture;
-    private String idealLight;
 
 
     public PlantSpecies(String name, PlantCareInstruction careInstruction,
-                        String idealTemperature, String idealMoisture, String idealLight) {
+                        String idealTemperature, String idealMoisture) {
         this.name = name;
         this.careInstruction = careInstruction;
         this.idealTemperature = idealTemperature;
         this.idealMoisture = idealMoisture;
-        this.idealLight = idealLight;
     }
 
 
@@ -29,7 +27,4 @@ public class PlantSpecies {
         return idealMoisture;
     }
 
-    public String getIdealLight() {
-        return idealLight;
-    }
 }

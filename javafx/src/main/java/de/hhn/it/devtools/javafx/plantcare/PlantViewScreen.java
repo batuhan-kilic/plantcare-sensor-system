@@ -39,8 +39,7 @@ public class PlantViewScreen extends HBox {
 
     HBox ampeln = new HBox(30,
         createAmpel("Temperature", Color.YELLOW),
-        createAmpel("Moisture", Color.RED),
-        createAmpel("Light", Color.GREEN)
+        createAmpel("Moisture", Color.RED)
     );
     ampeln.setAlignment(Pos.CENTER);
 
@@ -85,8 +84,6 @@ public class PlantViewScreen extends HBox {
     ideal.add(new Label(plant.getSpecies().getIdealTemperature()), 1, 0);
     ideal.add(new Label("Ideal Moisture:"), 0, 1);
     ideal.add(new Label(plant.getSpecies().getIdealMoisture()), 1, 1);
-    ideal.add(new Label("Ideal Light:"), 0, 2);
-    ideal.add(new Label(plant.getSpecies().getIdealLight()), 1, 2);
 
     TextArea pflegeText = new TextArea("💧 Pflegehinweise kommen noch ...");
     pflegeText.setWrapText(true);

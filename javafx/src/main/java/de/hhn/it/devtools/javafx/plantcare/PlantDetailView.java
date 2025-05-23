@@ -43,9 +43,7 @@ public class PlantDetailView {
         sensors.setPadding(new Insets(10));
         sensors.getChildren().addAll(
                 createSensorStatus("Temperature", Color.YELLOW),
-                createSensorStatus("Moisture", plant.needsWatering() ? Color.RED : Color.GREEN),
-                createSensorStatus("Light", Color.GREEN)
-        );
+                createSensorStatus("Moisture", plant.needsWatering() ? Color.RED : Color.GREEN));
 
         // Warnung (wenn z. B. trocken)
         Label warning = new Label();

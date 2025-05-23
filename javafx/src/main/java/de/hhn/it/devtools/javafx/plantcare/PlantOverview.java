@@ -59,8 +59,6 @@ public class PlantOverview {
         TextField maxTemp = new TextField();
         maxTemp.setPromptText("Max Temperature:");
 
-        TextField idealLight = new TextField();
-        idealLight.setPromptText("Ideal Light:");
 
         TextField idealMoist = new TextField();
         idealMoist.setPromptText("Ideal Moisture:");
@@ -76,14 +74,14 @@ public class PlantOverview {
             String location = locationField.getText(); // ✅ NEU: Standort auslesen
             String idealTemp = minTemp.getText();
             String idealMoisture = idealMoist.getText();
-            String idealLightValue = idealLight.getText();
+
 
             if (name.isEmpty()) return;
 
             double minMoisture = 30;
             int interval = 3;
             PlantCareInstruction careInstruction = new PlantCareInstruction(minMoisture, interval);
-            PlantSpecies species = new PlantSpecies(name, careInstruction, idealTemp, idealMoisture, idealLightValue);
+            PlantSpecies species = new PlantSpecies(name, careInstruction, idealTemp, idealMoisture);
 
             Plant plant = new Plant(name, species, location); // ✅ NEU: richtiger Konstruktor
             PlantManagerSingleton.getInstance().addPlant(plant);
@@ -96,7 +94,6 @@ public class PlantOverview {
         grid.setVgap(10);
         grid.add(minTemp, 0, 0);
         grid.add(maxTemp, 1, 0);
-        grid.add(idealLight, 0, 1);
         grid.add(idealMoist, 1, 1);
 
         TextField searchField = new TextField();
