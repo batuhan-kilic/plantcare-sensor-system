@@ -1,7 +1,5 @@
 package de.hhn.it.devtools.apis.plantcare;
 
-import de.hhn.it.devtools.apis.plantcare.*;
-
 /**
  * DemoPlantCareUsage zeigt an, wie die PlantCareService Klasse genutzt werden wird/soll.
  */

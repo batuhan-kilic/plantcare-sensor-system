@@ -1,4 +1,6 @@
-package de.hhn.it.devtools.apis.plantcare;
+package de.hhn.it.devtools.components.plantcare;
+
+import de.hhn.it.devtools.apis.plantcare.Sensor;
 
 public class MoistureSensor implements Sensor {
     private double lastValue = 100.0;
