@@ -14,7 +14,7 @@ public interface PlantCareService {
    * @param plant die zu überwachende Pflanze
    * @param config die Konfiguration der Sensoren
    */
-  void registerPlant(Plant plant, PlantCareSensor config);
+  void registerPlant(Plant plant, Sensor config);
 
   /**
    * Liefert die simulierten Sensordaten für eine Pflanze.
