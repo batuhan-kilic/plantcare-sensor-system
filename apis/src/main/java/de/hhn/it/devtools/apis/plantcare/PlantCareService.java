@@ -11,18 +11,18 @@ public interface PlantCareService {
   /**
    * Registriert eine Pflanze.
    *
-   * @param plant die zu überwachende Pflanze
-   * @param config die Konfiguration der Sensoren
+   * @param plant       die zu überwachende Pflanze
+   * @param moisture    die Konfiguration des Feuchtigkeitssensors
+   * @param temperature die Konfiguration des Temperatursensors
    */
-  void registerPlant(Plant plant, Sensor config);
+  void registerPlant(Plant plant, Sensor moisture, Sensor temperature);
 
   /**
    * Liefert die simulierten Sensordaten für eine Pflanze.
    *
-   * @param plant die betroffene Pflanze
    * @return der aktuelle Zustand der Pflanze
    */
-  PlantCondition getCurrentCondition(Plant plant);
+  PlantCondition getCurrentCondition();
 
   /**
    * Prüft, ob sich der Zustand innerhalb der idealen Werte befindet.
@@ -43,12 +43,14 @@ public interface PlantCareService {
   List<String> getWarnings(PlantCondition current, IdealCondition ideal);
 
   /**
-   * Liefert eine Liste von Pflegehinweisen basierend auf aktuellen Abweichungen.
+   * Liefert eine Liste von Pflegehinweisen.
    *
-   * @param plant die betroffene Pflanze
-   * @param current aktuelle Sensordaten
-   * @param ideal ideale Umweltbedingungen
    * @return Liste von Tipps zur Pflanzenpflege
    */
-  List<String> getCareTips(Plant plant,PlantCondition current, IdealCondition ideal);
+  List<String> getCareTips();
+
+  /**
+   * Simuliert einen Schritt z.B. eine Stunde
+   */
+  void simulate();
 }
