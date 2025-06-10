@@ -10,13 +10,13 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 
-public class PlantOverview {
-    private final HBox root = new HBox();
+public class PlantOverview extends HBox {
+
     private final TilePane plantGrid = new TilePane();
 
     public PlantOverview() {
-        root.setPadding(new Insets(20));
-        root.setSpacing(20);
+        this.setPadding(new Insets(20));
+        this.setSpacing(20);
 
         // Linker Bereich – MY PLANTS
         VBox leftPane = new VBox(10);
@@ -59,7 +59,6 @@ public class PlantOverview {
         TextField maxTemp = new TextField();
         maxTemp.setPromptText("Max Temperature:");
 
-
         TextField idealMoist = new TextField();
         idealMoist.setPromptText("Ideal Moisture:");
 
@@ -71,10 +70,9 @@ public class PlantOverview {
         addBtn.setStyle("-fx-background-color: black; -fx-text-fill: white;");
         addBtn.setOnAction(e -> {
             String name = nameField.getText();
-            String location = locationField.getText(); // ✅ NEU: Standort auslesen
+            String location = locationField.getText();
             String idealTemp = minTemp.getText();
             String idealMoisture = idealMoist.getText();
-
 
             if (name.isEmpty()) return;
 
@@ -83,11 +81,10 @@ public class PlantOverview {
             PlantCareInstruction careInstruction = new PlantCareInstruction(minMoisture, interval);
             PlantSpecies species = new PlantSpecies(name, careInstruction, idealTemp, idealMoisture);
 
-            Plant plant = new Plant(name, species, location); // ✅ NEU: richtiger Konstruktor
+            Plant plant = new Plant(name, species, location);
             PlantManagerSingleton.getInstance().addPlant(plant);
             refreshPlantGrid();
         });
-
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
@@ -99,17 +96,10 @@ public class PlantOverview {
         TextField searchField = new TextField();
         searchField.setPromptText("Search your plants");
 
-        rightPane.getChildren().addAll(controlTitle,
-                searchField,
-                nameField,
-                locationField,
-                imageView,
-                assignSensorBtn,
-                grid,
-                care,
-                addBtn);
+        rightPane.getChildren().addAll(controlTitle, searchField, nameField, locationField,
+            imageView, assignSensorBtn, grid, care, addBtn);
 
-        root.getChildren().addAll(leftPane, rightPane);
+        this.getChildren().addAll(leftPane, rightPane);
     }
 
     public void refreshPlantGrid() {
@@ -117,10 +107,6 @@ public class PlantOverview {
         for (Plant plant : PlantManagerSingleton.getInstance().getAllPlants()) {
             addPlantCard(plant);
         }
-    }
-
-    public Scene getScene() {
-        return new Scene(root, 1000, 600);
     }
 
     private void addPlantCard(Plant plant) {
