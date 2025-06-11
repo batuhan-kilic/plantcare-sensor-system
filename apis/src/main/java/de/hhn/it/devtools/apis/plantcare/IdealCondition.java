@@ -16,8 +16,8 @@ public record IdealCondition(double maxTemperature, double minTemperature, doubl
    * @return true, wenn alle Werte innerhalb der idealen Werte liegen, sonst false
    */
   public boolean isWithinIdeal(PlantCondition current) {
-    return current.Temperature() >= minTemperature
-        && current.Temperature() <= maxTemperature
+    return current.temperature() >= minTemperature
+        && current.temperature() <= maxTemperature
         && Math.abs(current.moisture() - idealMoisture) <= 10;
   }
 
