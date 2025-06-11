@@ -5,7 +5,7 @@ import de.hhn.it.devtools.apis.plantcare.*;
 public class DemoPlantCareUsage {
 
   public static void main(String[] args) {
-    System.out.println("🌿 PlantCare DEMO (Konsolenbasiert)");
+    System.out.println("PlantCare DEMO (Konsolenbasiert)");
 
     // Pflegeanleitungen definieren
     PlantCareInstruction tulpeInstr = new PlantCareInstruction(30, 2);
@@ -28,13 +28,13 @@ public class DemoPlantCareUsage {
     manager.simulateAll();
 
     // Ausgabe der Ergebnisse
-    System.out.println("\n📋 Aktueller Feuchtigkeitsstatus:");
+    System.out.println("\n Aktueller Feuchtigkeitsstatus:");
     for (Plant p : manager.getAllPlants()) {
       System.out.printf("- %s (%s): %.2f%% Feuchtigkeit. %s%n",
           p.getName(),
           p.getSpecies().getName(),
           p.getMoistureLevel(),
-          p.needsWatering() ? "💧 Muss gegossen werden!" : "✅ Alles in Ordnung");
+          p.needsWatering() ? "Muss gegossen werden!" : " Alles in Ordnung");
     }
   }
 }
