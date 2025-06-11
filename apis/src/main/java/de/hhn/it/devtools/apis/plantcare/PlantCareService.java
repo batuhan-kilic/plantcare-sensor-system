@@ -50,7 +50,7 @@ public interface PlantCareService {
   List<String> getCareTips();
 
   /**
-   * Simuliert einen Schritt z.B. eine Stunde
+   * Simuliert einen Schritt z. B. eine Stunde
    */
   void simulate();
 }
