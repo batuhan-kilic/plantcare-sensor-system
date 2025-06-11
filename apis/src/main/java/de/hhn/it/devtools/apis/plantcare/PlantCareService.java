@@ -20,16 +20,17 @@ public interface PlantCareService {
   /**
    * Liefert die simulierten Sensordaten für eine Pflanze.
    *
-   * @return der aktuelle Zustand der Pflanze
+   * @param plant die angefragte Pflanze
+   * @return      der aktuelle Zustand der Pflanze
    */
-  PlantCondition getCurrentCondition();
+  PlantCondition getCurrentCondition(Plant plant);
 
   /**
    * Prüft, ob sich der Zustand innerhalb der idealen Werte befindet.
    *
    * @param current aktuelle Sensordaten
-   * @param ideal ideale Umweltbedingungen
-   * @return true, wenn die Pflanze gesund ist; sonst false
+   * @param ideal   ideale Umweltbedingungen
+   * @return        true, wenn die Pflanze gesund ist; sonst false
    */
   boolean isHealthy(PlantCondition current, IdealCondition ideal);
 
@@ -37,17 +38,18 @@ public interface PlantCareService {
    * Gibt eine Liste von Warnmeldungen zurück, wenn Werte außerhalb der Idealbereiche liegen.
    *
    * @param current aktuelle Sensordaten
-   * @param ideal ideale Umweltbedingungen
-   * @return Liste von Warnmeldungen
+   * @param ideal   ideale Umweltbedingungen
+   * @return        Liste von Warnmeldungen
    */
   List<String> getWarnings(PlantCondition current, IdealCondition ideal);
 
   /**
    * Liefert eine Liste von Pflegehinweisen.
    *
+   * @param plant die angefragte Pflanze
    * @return Liste von Tipps zur Pflanzenpflege
    */
-  List<String> getCareTips();
+  List<String> getCareTips(Plant plant);
 
   /**
    * Simuliert einen Schritt z.B. eine Stunde

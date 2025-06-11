@@ -39,7 +39,7 @@ public class TemperatureSensor implements Sensor {
    *
    * @param averageTemperature Tagesmittel (°C)
    * @param amplitude          Abstand vom Mittelwert zum Tagesmaximum bzw. -minimum (°C)
-   * @param maxNoise           maximale zufällige Abweichung (± °C)
+   * @param maxNoise           maximale zufällige Abweichung (+- °C)
    */
   public TemperatureSensor(double averageTemperature, double amplitude, double maxNoise) {
     this.averageTemperature = averageTemperature;
@@ -49,7 +49,7 @@ public class TemperatureSensor implements Sensor {
 
   /**
    * Liefert den nächsten stündlichen Messwert.
-   * <p>Nach 24 Aufrufen liegt ein kompletter Tag vor.</p>
+   * Nach 24 Aufrufen liegt ein kompletter Tag vor.
    *
    * @return Temperatur in °C
    */
@@ -71,5 +71,17 @@ public class TemperatureSensor implements Sensor {
    */
   public void skipHours(int hours) {
     currentHour = Math.floorMod(currentHour + hours, 24);
+  }
+
+  /**
+   * Gibt die aktuelle Temperatur zurück, ohne die Simulation voranzutreiben.
+   *
+   * @return die Temperatur in °C
+   */
+  public double getCurrentTemperature() {
+    double angle = 2 * Math.PI * currentHour / 24.0 - Math.PI / 2;
+    double base = averageTemperature + amplitude * Math.sin(angle);
+    double noise = (rand.nextDouble() - 0.5) * 2 * maxNoise;
+    return base + noise;
   }
 }
