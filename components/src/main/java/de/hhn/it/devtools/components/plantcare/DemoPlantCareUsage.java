@@ -2,39 +2,54 @@ package de.hhn.it.devtools.components.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.*;
 
+import java.util.List;
+
+/**
+ * Konsolen-Demo zur Nutzung des PlantCareServiceImpl.
+ */
 public class DemoPlantCareUsage {
 
   public static void main(String[] args) {
-    System.out.println("PlantCare DEMO (Konsolenbasiert)");
+    // Service erstellen
+    PlantCareService service = new PlantCareServiceImpl();
 
-    // Pflegeanleitungen definieren
+    // Beispielpflanze: Tulpe
     PlantCareInstruction tulpeInstr = new PlantCareInstruction(30, 2);
-    PlantCareInstruction kaktusInstr = new PlantCareInstruction(10, 14);
-
-    // Pflanzenarten anlegen
-    PlantSpecies tulpe = new PlantSpecies("Tulpe", tulpeInstr, "18–25°C", "Feucht");
-    PlantSpecies kaktus = new PlantSpecies("Kaktus", kaktusInstr, "20–35°C", "Trocken");
-
-    // Pflanzen erstellen
+    PlantSpecies tulpe = new PlantSpecies("Tulpe", tulpeInstr, "18–25°C", "Not too moist");
     Plant tulpe1 = new Plant("Tulpe 1", tulpe, "Fensterbank");
+
+    // Beispielpflanze: Kaktus
+    PlantCareInstruction kaktusInstr = new PlantCareInstruction(10, 14);
+    PlantSpecies kaktus = new PlantSpecies("Kaktus", kaktusInstr, "20–35°C", "Dry");
     Plant kaktus1 = new Plant("Kaktus 1", kaktus, "Regal");
 
-    // Pflanzen beim Manager registrieren
-    PlantManagerSingleton manager = PlantManagerSingleton.getInstance();
-    manager.addPlant(tulpe1);
-    manager.addPlant(kaktus1);
+    // Pflanzen registrieren
+    service.registerPlant(tulpe1, new MoistureSensor(), new TemperatureSensor());
+    service.registerPlant(kaktus1, new MoistureSensor(), new TemperatureSensor());
 
-    // Simuliere einen Tag für alle Pflanzen
-    manager.simulateAll();
+    // Eine Simulationsrunde ausführen
+    service.simulate();
 
-    // Ausgabe der Ergebnisse
-    System.out.println("\n Aktueller Feuchtigkeitsstatus:");
-    for (Plant p : manager.getAllPlants()) {
-      System.out.printf("- %s (%s): %.2f%% Feuchtigkeit. %s%n",
-          p.getName(),
-          p.getSpecies().getName(),
-          p.getMoistureLevel(),
-          p.needsWatering() ? "Muss gegossen werden!" : " Alles in Ordnung");
+    // Zustand & Warnungen & Tipps anzeigen
+    for (Plant plant : List.of(tulpe1, kaktus1)) {
+      System.out.println("\n==== " + plant.getName() + " ====");
+      PlantCondition current = service.getCurrentCondition(plant);
+      IdealCondition ideal = new IdealCondition(25, 18, 50);
+
+      System.out.println("Aktueller Zustand: " + current);
+      System.out.println("Ist gesund? " + (service.isHealthy(current, ideal) ? "Ja" : "Nein"));
+
+      List<String> warnings = service.getWarnings(current, ideal);
+      if (!warnings.isEmpty()) {
+        System.out.println("Warnungen:");
+        warnings.forEach(w -> System.out.println("  - " + w));
+      }
+
+      List<String> tips = service.getCareTips(plant);
+      if (!tips.isEmpty()) {
+        System.out.println("Pflegehinweise:");
+        tips.forEach(t -> System.out.println("  - " + t));
+      }
     }
   }
 }
