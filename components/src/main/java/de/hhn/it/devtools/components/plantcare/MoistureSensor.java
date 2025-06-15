@@ -1,6 +1,7 @@
 package de.hhn.it.devtools.components.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.Sensor;
+import java.time.LocalDateTime;
 import java.util.Random;
 
 /**
@@ -31,6 +32,7 @@ public class MoistureSensor implements Sensor {
 
   private double currentMoisture;
   private int currentHour;
+  private LocalDateTime lastTimestamp;
 
   /**
    * @param initial   Startwert in %
@@ -73,6 +75,7 @@ public class MoistureSensor implements Sensor {
     double loss = Math.max(0, evap + noise);
 
     currentMoisture = Math.max(0, currentMoisture - loss);
+    lastTimestamp = LocalDateTime.now();
 
     currentHour = (currentHour + 1) % 24;
     return currentMoisture;
@@ -103,6 +106,14 @@ public class MoistureSensor implements Sensor {
    * Ermöglicht der UI, den aktuellen Wert abzurufen, ohne eine Stunde zu simulieren.
    */
   public double getCurrentMoisture() {
+    lastTimestamp = LocalDateTime.now();
     return currentMoisture;
+  }
+
+  /**
+   * @return the timestamp of the last generated or fetched reading
+   */
+  public LocalDateTime getLastTimestamp() {
+    return lastTimestamp;
   }
 }
