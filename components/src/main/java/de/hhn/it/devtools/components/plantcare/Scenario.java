@@ -1,4 +1,4 @@
-package de.hhn.it.devtools.apis.plantcare;
+package de.hhn.it.devtools.components.plantcare;
 
 public enum Scenario {
     DESERT_OF_DOOM("Desert of Doom", 5.0),

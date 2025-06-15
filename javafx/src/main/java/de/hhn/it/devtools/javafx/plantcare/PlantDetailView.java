@@ -2,6 +2,8 @@ package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.*;
 import de.hhn.it.devtools.components.plantcare.PlantManagerSingleton;
+import de.hhn.it.devtools.components.plantcare.SensorData;
+import de.hhn.it.devtools.components.plantcare.SensorHistoryManager;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.chart.BarChart;

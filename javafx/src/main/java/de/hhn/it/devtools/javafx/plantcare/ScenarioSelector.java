@@ -1,7 +1,7 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
 import javafx.scene.control.ComboBox;
-import de.hhn.it.devtools.apis.plantcare.Scenario;
+import de.hhn.it.devtools.components.plantcare.Scenario;
 
 public class ScenarioSelector extends ComboBox<Scenario> {
 

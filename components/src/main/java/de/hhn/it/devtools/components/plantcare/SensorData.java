@@ -1,4 +1,4 @@
-package de.hhn.it.devtools.apis.plantcare;
+package de.hhn.it.devtools.components.plantcare;
 
 import java.time.LocalDateTime;
 

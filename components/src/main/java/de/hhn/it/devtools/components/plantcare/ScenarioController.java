@@ -1,4 +1,4 @@
-package de.hhn.it.devtools.apis.plantcare;
+package de.hhn.it.devtools.components.plantcare;
 
 public class ScenarioController {
     private Scenario activeScenario = Scenario.MILD_AND_MANAGEABLE;

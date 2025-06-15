@@ -1,11 +1,10 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
+import de.hhn.it.devtools.components.plantcare.SensorData;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import de.hhn.it.devtools.apis.plantcare.*;
 
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class SensorHistoryGraph extends LineChart<Number, Number> {

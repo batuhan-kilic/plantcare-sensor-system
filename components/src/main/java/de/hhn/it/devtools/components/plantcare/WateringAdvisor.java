@@ -1,4 +1,6 @@
-package de.hhn.it.devtools.apis.plantcare;
+package de.hhn.it.devtools.components.plantcare;
+
+import de.hhn.it.devtools.apis.plantcare.Plant;
 
 public class WateringAdvisor {
     public boolean shouldWater(Plant plant) {

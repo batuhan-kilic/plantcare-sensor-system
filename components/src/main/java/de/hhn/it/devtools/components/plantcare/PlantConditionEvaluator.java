@@ -1,4 +1,6 @@
-package de.hhn.it.devtools.apis.plantcare;
+package de.hhn.it.devtools.components.plantcare;
+
+import de.hhn.it.devtools.apis.plantcare.Plant;
 
 public class PlantConditionEvaluator {
     public enum ConditionLevel {

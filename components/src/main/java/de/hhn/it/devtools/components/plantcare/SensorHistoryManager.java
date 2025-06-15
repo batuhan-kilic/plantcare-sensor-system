@@ -1,5 +1,6 @@
-package de.hhn.it.devtools.apis.plantcare;
+package de.hhn.it.devtools.components.plantcare;
 
+import de.hhn.it.devtools.apis.plantcare.Plant;
 import java.util.*;
 
 public class SensorHistoryManager {
