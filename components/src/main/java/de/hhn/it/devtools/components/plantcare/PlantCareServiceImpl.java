@@ -179,7 +179,7 @@ public class PlantCareServiceImpl implements PlantCareService {
 
   private IdealCondition parseIdealCondition(PlantSpecies species) {
     try {
-      String tempRange = species.getIdealTemperature().replace("°C", "").trim();
+      String tempRange = String.valueOf(species.getIdealTemperature()).replace("°C", "").trim();
       String[] temps = tempRange.split("–|-");
 
       double minTemp = Double.parseDouble(temps[0].trim());

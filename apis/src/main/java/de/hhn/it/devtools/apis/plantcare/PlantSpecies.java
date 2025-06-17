@@ -1,14 +1,14 @@
 package de.hhn.it.devtools.apis.plantcare;
 
-public class PlantSpecies {
+public class PlantSpecies {;
     private final String name;
     private final PlantCareInstruction careInstruction;
-    private String idealTemperature;
-    private String idealMoisture;
+    private final double idealTemperature;
+    private final double idealMoisture;
 
 
     public PlantSpecies(String name, PlantCareInstruction careInstruction,
-                        String idealTemperature, String idealMoisture) {
+                        double idealTemperature, double idealMoisture) {
         this.name = name;
         this.careInstruction = careInstruction;
         this.idealTemperature = idealTemperature;
@@ -19,11 +19,11 @@ public class PlantSpecies {
     public String getName() { return name; }
     public PlantCareInstruction getCareInstruction() { return careInstruction; }
 
-    public String getIdealTemperature() {
+    public double getIdealTemperature() {
         return idealTemperature;
     }
 
-    public String getIdealMoisture() {
+    public double getIdealMoisture() {
         return idealMoisture;
     }
 

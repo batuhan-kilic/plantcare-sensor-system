@@ -17,11 +17,11 @@ public class DemoPlantCareUsage {
 
     // Create example plants
     PlantCareInstruction tulipCare = new PlantCareInstruction(30, 2);
-    PlantSpecies tulip = new PlantSpecies("Tulpe", tulipCare, "18–25°C", "Nicht zu feucht");
+    PlantSpecies tulip = new PlantSpecies("Tulpe", tulipCare, 18.0, 10.5);
     Plant tulip1 = new Plant("Tulpe 1", tulip, "Fensterbank");
 
     PlantCareInstruction cactusCare = new PlantCareInstruction(10, 14);
-    PlantSpecies cactus = new PlantSpecies("Kaktus", cactusCare, "20–35°C", "Trocken");
+    PlantSpecies cactus = new PlantSpecies("Kaktus", cactusCare, 20.0, 10.5);
     Plant cactus1 = new Plant("Kaktus 1", cactus, "Regal");
 
     // Register plants with new sensors
