@@ -5,22 +5,23 @@ import java.time.LocalDateTime;
 import java.util.Random;
 
 /**
- * TemperatureSensor simuliert einen realen Temperatursensor, welcher stündlich einen Messwert
- * liefert. Jeder Aufruf der generateData()-Methode gilt als eine Stunde in der Simulation.
+ * Simulates a real-world temperature sensor that produces hourly readings.
+ * Each call to {@link #generateData()} represents one hour in the simulation.
  *
+ * <p>
+ * The temperature across 24 hours follows a sinusoidal curve, where:
  * <ul>
- *    Der Temperaturverlauf innerhalb von 24 Stunden folgt einer
- *    Sinuskurve: Das Tagesmaximum liegt standardmäßig gegen 16 Uhr,
- *    das Minimum kurz vor 4 Uhr.
- *    Um die Messwerte natürlicher wirken zu lassen, wird ein kleiner,
- *    zufälliger Rauschanteil hinzugefügt.
- *    Über den Konstruktor lassen sich Mittelwert, Amplitude und
- *    Rauschstärke leicht an verschiedenen Szenarien anpassen.
+ *   <li>The maximum temperature typically occurs around 4 PM.</li>
+ *   <li>The minimum temperature typically occurs just before 4 AM.</li>
+ *   <li>To simulate natural variance, random noise is added to each reading.</li>
  * </ul>
  * <p>
- * Für unser Usecase: Standardkonstruktor für einen Raum.
+ * The constructor allows customization of the average temperature, amplitude, and noise,
+ * making it adaptable to different environments. A default constructor provides
+ * a typical indoor configuration.
  */
 public class TemperatureSensor implements Sensor {
+
   private double averageTemperature;
   private final double amplitude;
   private final double maxNoise;
@@ -30,18 +31,19 @@ public class TemperatureSensor implements Sensor {
   private final Random rand = new Random();
 
   /**
-   * Erstellt einen Sensor mit 22 °C +- 6 °C und +- 0,5 °C Rauschen.
+   * Creates a temperature sensor with a default average of 22°C,
+   * ±6°C amplitude, and ±0.5°C random noise.
    */
   public TemperatureSensor() {
     this(22.0, 6.0, 0.5);
   }
 
   /**
-   * Vollparametrisierter Konstruktor.
+   * Fully parameterized constructor for flexible simulation.
    *
-   * @param averageTemperature Tagesmittel (°C)
-   * @param amplitude          Abstand vom Mittelwert zum Tagesmaximum bzw. -minimum (°C)
-   * @param maxNoise           maximale zufällige Abweichung (+- °C)
+   * @param averageTemperature the average daily temperature (°C)
+   * @param amplitude          the amplitude between the average and peak/min temperatures (°C)
+   * @param maxNoise           maximum random deviation added to each value (± °C)
    */
   public TemperatureSensor(double averageTemperature, double amplitude, double maxNoise) {
     this.averageTemperature = averageTemperature;
@@ -50,10 +52,10 @@ public class TemperatureSensor implements Sensor {
   }
 
   /**
-   * Liefert den nächsten stündlichen Messwert.
-   * Nach 24 Aufrufen liegt ein kompletter Tag vor.
+   * Generates the next hourly temperature reading.
+   * After 24 calls, a full day has passed in the simulation.
    *
-   * @return Temperatur in °C
+   * @return the temperature in degrees Celsius (°C)
    */
   @Override
   public double generateData() {
@@ -68,19 +70,19 @@ public class TemperatureSensor implements Sensor {
   }
 
   /**
-   * Überspringt eine beliebige Anzahl Stunden, ohne Zwischenwerte zu
-   * erzeugen – praktisch für Tests oder um die Simulation „vorzuspulen“.
+   * Skips a number of hours in the simulation without generating intermediate values.
+   * Useful for fast-forwarding in tests or simulations.
    *
-   * @param hours Anzahl der zu überspringenden Stunden (kann negativ sein)
+   * @param hours number of hours to skip (can be negative)
    */
   public void skipHours(int hours) {
     currentHour = Math.floorMod(currentHour + hours, 24);
   }
 
   /**
-   * Gibt die aktuelle Temperatur zurück, ohne die Simulation voranzutreiben.
+   * Returns the current simulated temperature without advancing the simulation time.
    *
-   * @return die Temperatur in °C
+   * @return the current temperature in degrees Celsius (°C)
    */
   public double getCurrentTemperature() {
     double angle = 2 * Math.PI * currentHour / 24.0 - Math.PI / 2;
@@ -92,9 +94,11 @@ public class TemperatureSensor implements Sensor {
   }
 
   /**
-   *  @return the timestamp of the last generated or fetched reading.
+   * Returns the timestamp of the last generated or retrieved temperature reading.
+   *
+   * @return the last timestamp of a reading
    */
-  public LocalDateTime getLastTimestamp(){
+  public LocalDateTime getLastTimestamp() {
     return lastTimestamp;
   }
 }

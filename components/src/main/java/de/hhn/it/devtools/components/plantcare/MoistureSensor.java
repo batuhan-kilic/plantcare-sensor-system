@@ -5,22 +5,21 @@ import java.time.LocalDateTime;
 import java.util.Random;
 
 /**
- * MoistureSensor simuliert einen Bodenfeuchtigkeitssensor, welcher stündlich einen
- * Messwert zwischen 0 % (völlig trocken) und 100 % (gesättigt) liefert.
- * Jeder Aufruf der generateData()-Methode entspricht einer Stunde
- * in der Simulation.
+ * MoistureSensor simulates a soil moisture sensor that provides a reading every simulated hour.
+ * The moisture value ranges from 0% (completely dry) to 100% (fully saturated).
  *
+ * <p>Each call to {@code generateData()} advances the simulation by one hour.
+ * Moisture decreases over time due to:
  * <ul>
- *    Die Feuchtigkeit sinkt um
- *    eine konfigurierbare Basisverdunstung sowie eine tageszeitabhängige
- *    Zusatzkomponente (Sinus: mittags größter, nachts kleinster Wasserverlust).
- *    Um die Messwerte natürlicher wirken zu lassen, wird ein kleiner,
- *    zufälliger Rauschanteil hinzugefügt.
- *    Über den Konstruktor lassen sich Startfeuchtigkeit, Basisverdunstung, Tagesamplitude,
- *    Rauschstärke und Zufallsquelle leicht an verschiedenste Szenarien anpassen.
+ *   <li>A configurable base evaporation rate (constant per hour)</li>
+ *   <li>An additional time-of-day-dependent component (sinusoidal: maximum at noon, minimum at night)</li>
+ *   <li>A small amount of random noise to make the values more realistic</li>
  * </ul>
- * <p>
- * Für unser Usecase: Einfacher Standardkonstruktor.
+ *
+ * <p>The sensor can be configured via the constructor to suit various scenarios by setting the
+ * initial moisture level, base evaporation rate, sinusoidal amplitude, and noise level.
+ *
+ * <p>For typical use cases, a default constructor is also provided with reasonable values.
  */
 public class MoistureSensor implements Sensor {
 
@@ -35,10 +34,12 @@ public class MoistureSensor implements Sensor {
   private LocalDateTime lastTimestamp;
 
   /**
-   * @param initial   Startwert in %
-   * @param baseDrop  Basisverdunstung pro Stunde in %
-   * @param amplitude zusätzliche Verdunstung (Sinus) in %
-   * @param noise     Zufallsanteil (0 – noise %)
+   * Constructs a custom MoistureSensor with specified behavior.
+   *
+   * @param initial   initial moisture level in percent (0–100)
+   * @param baseDrop  base moisture loss per hour in percent
+   * @param amplitude additional sinusoidal moisture loss per hour in percent
+   * @param noise     maximum random noise added per hour in percent
    */
   public MoistureSensor(double initial, double baseDrop, double amplitude, double noise) {
     this.currentMoisture = initial;
@@ -49,7 +50,13 @@ public class MoistureSensor implements Sensor {
   }
 
   /**
-   * Voreinstellung: 100 % Startwert, 0,5 % +- 0,3 % pro Stunde.
+   * Constructs a MoistureSensor with default settings:
+   * <ul>
+   *   <li>100% initial moisture</li>
+   *   <li>0.5% base evaporation per hour</li>
+   *   <li>1.0% sinusoidal component</li>
+   *   <li>±0.3% random noise</li>
+   * </ul>
    */
   public MoistureSensor() {
     this.currentMoisture = 100;
@@ -60,10 +67,10 @@ public class MoistureSensor implements Sensor {
   }
 
   /**
-   * Liefert den nächsten stündlichen Messwert.
-   * Nach 24 Aufrufen liegt ein kompletter Tagesverlauf vor.
+   * Simulates one hour of evaporation and returns the updated moisture value.
+   * After 24 calls, a full day is simulated.
    *
-   * @return Bodenfeuchte in %
+   * @return the current soil moisture in percent
    */
   @Override
   public double generateData() {
@@ -71,7 +78,6 @@ public class MoistureSensor implements Sensor {
     double evap = baseDrop + dailyAmplitude * Math.sin(angle);
 
     double noise = (random.nextDouble() - 0.5) * 2 * maxNoise;
-
     double loss = Math.max(0, evap + noise);
 
     currentMoisture = Math.max(0, currentMoisture - loss);
@@ -82,28 +88,34 @@ public class MoistureSensor implements Sensor {
   }
 
   /**
-   * Setzt den Sensorwert auf 100 %, als ob die Pflanze gegossen wurde.
+   * Simulates watering the plant by setting the moisture level to 100%.
    */
   public void water() {
     currentMoisture = 100.0;
   }
 
   /**
-   * Gießt bis zu einem gewünschten Wert, aber nie über 100 %.
+   * Simulates partial watering up to a target moisture level (max. 100%).
+   *
+   * @param target the target moisture level (will be capped at 100%)
    */
   public void water(double target) {
     currentMoisture = Math.min(100.0, target);
   }
 
   /**
-   * Überspringt beliebig viele Stunden, ohne Zwischenwerte zu erzeugen.
+   * Skips a number of simulated hours without generating data.
+   *
+   * @param hours the number of hours to skip
    */
   public void skipHours(int hours) {
     currentHour = Math.floorMod(currentHour + hours, 24);
   }
 
   /**
-   * Ermöglicht der UI, den aktuellen Wert abzurufen, ohne eine Stunde zu simulieren.
+   * Returns the current moisture level without simulating a new hour.
+   *
+   * @return the current soil moisture in percent
    */
   public double getCurrentMoisture() {
     lastTimestamp = LocalDateTime.now();
@@ -111,7 +123,9 @@ public class MoistureSensor implements Sensor {
   }
 
   /**
-   * @return the timestamp of the last generated or fetched reading
+   * Returns the timestamp of the last generated or queried reading.
+   *
+   * @return the timestamp of the last sensor activity
    */
   public LocalDateTime getLastTimestamp() {
     return lastTimestamp;

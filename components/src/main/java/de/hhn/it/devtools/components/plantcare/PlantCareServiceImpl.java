@@ -3,26 +3,29 @@ package de.hhn.it.devtools.components.plantcare;
 import de.hhn.it.devtools.apis.plantcare.*;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 /**
- * Implementierung des PlantCareService-Interfaces.
+ * Implementation of the {@link PlantCareService} interface, responsible for monitoring
+ * and simulating the condition of registered plants based on sensor data.
  */
 public class PlantCareServiceImpl implements PlantCareService {
 
   /**
-   * Private innere Klasse, um die zu einer Pflanze gehörenden Sensoren zu bündeln.
-   * Leichter wartbar als zwei Maps für die Sensoren zu verwalten.
+   * Private inner class used to group all sensor-related data for a plant.
+   * This structure improves maintainability over using multiple maps.
    */
   private static class ManagedPlant {
     final MoistureSensor moistureSensor;
     final TemperatureSensor temperatureSensor;
     LocalDateTime lastWatered;
 
+    /**
+     * Constructs a managed plant container with moisture and temperature sensors.
+     *
+     * @param moisture    the moisture sensor assigned to the plant
+     * @param temperature the temperature sensor assigned to the plant
+     */
     ManagedPlant(Sensor moisture, Sensor temperature) {
       this.moistureSensor = (MoistureSensor) Objects.requireNonNull(moisture);
       this.temperatureSensor = (TemperatureSensor) Objects.requireNonNull(temperature);
@@ -33,29 +36,30 @@ public class PlantCareServiceImpl implements PlantCareService {
   private final Map<Plant, ManagedPlant> managedPlants;
 
   /**
-   * Konstruktor, in welchem nur die managedPlants-Map erstellt wird.
+   * Constructs a new instance of {@code PlantCareServiceImpl} with an empty plant registry.
    */
   public PlantCareServiceImpl() {
     this.managedPlants = new HashMap<>();
   }
 
   /**
-   * Registriert eine Pflanze.
+   * Registers a new plant along with its sensors.
    *
-   * @param plant       die zu überwachende Pflanze
-   * @param moisture    die Konfiguration des Feuchtigkeitssensors
-   * @param temperature die Konfiguration des Temperatursensors
+   * @param plant       the plant to monitor
+   * @param moisture    the sensor for soil moisture
+   * @param temperature the sensor for temperature
    */
   @Override
   public void registerPlant(Plant plant, Sensor moisture, Sensor temperature) {
-    Objects.requireNonNull(plant, "Pflanze darf nicht null sein.");
+    Objects.requireNonNull(plant, "Plant must not be null.");
     managedPlants.put(plant, new ManagedPlant(moisture, temperature));
   }
 
   /**
-   * Liefert die simulierten Sensordaten für eine Pflanze.
+   * Retrieves the current simulated sensor data for a given plant.
    *
-   * @return der aktuelle Zustand der Pflanze
+   * @param plant the plant to inspect
+   * @return the current plant condition based on sensor readings
    */
   @Override
   public PlantCondition getCurrentCondition(Plant plant) {
@@ -68,11 +72,11 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Prüft, ob sich der Zustand innerhalb der idealen Werte befindet.
+   * Checks whether the current condition falls within the ideal range.
    *
-   * @param current aktuelle Sensordaten
-   * @param ideal   ideale Umweltbedingungen
-   * @return true, wenn die Pflanze gesund ist; sonst false
+   * @param current the current sensor readings
+   * @param ideal   the ideal environmental conditions
+   * @return true if the plant is considered healthy, false otherwise
    */
   @Override
   public boolean isHealthy(PlantCondition current, IdealCondition ideal) {
@@ -80,36 +84,38 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Gibt eine Liste von Warnmeldungen zurück, wenn Werte außerhalb der Idealbereiche liegen.
+   * Returns a list of warning messages based on deviations from ideal conditions.
    *
-   * @param current aktuelle Sensordaten
-   * @param ideal   ideale Umweltbedingungen
-   * @return Liste von Warnmeldungen
+   * @param current the current condition of the plant
+   * @param ideal   the ideal environmental parameters
+   * @return a list of warning strings
    */
   @Override
   public List<String> getWarnings(PlantCondition current, IdealCondition ideal) {
     List<String> warnings = new ArrayList<>();
 
     if (current.temperature() < ideal.minTemperature()) {
-      warnings.add("Temperatur ist zu niedrig.");
+      warnings.add("Temperature is too low.");
     }
     if (current.temperature() > ideal.maxTemperature()) {
-      warnings.add("Temperatur ist zu hoch.");
+      warnings.add("Temperature is too high.");
     }
 
     if (current.moisture() < ideal.idealMoisture() - 10) {
-      warnings.add("Bodenfeuchtigkeit ist zu niedrig.");
+      warnings.add("Soil moisture is too low.");
     }
     if (current.moisture() > ideal.idealMoisture() + 10) {
-      warnings.add("Bodenfeuchtigkeit ist zu hoch.");
+      warnings.add("Soil moisture is too high.");
     }
+
     return warnings;
   }
 
   /**
-   * Liefert eine Liste von Pflegehinweisen.
+   * Provides a list of care tips based on the plant's current state and care instructions.
    *
-   * @return Liste von Tipps zur Pflanzenpflege
+   * @param plant the plant for which tips are requested
+   * @return a list of care tips
    */
   @Override
   public List<String> getCareTips(Plant plant) {
@@ -120,39 +126,39 @@ public class PlantCareServiceImpl implements PlantCareService {
     List<String> tips = new ArrayList<>();
 
     for (String warning : warnings) {
-      if (warning.contains("Bodenfeuchtigkeit ist zu niedrig")) {
-        tips.add("Gieße die Pflanze!");
+      if (warning.contains("Soil moisture is too low")) {
+        tips.add("Water the plant!");
       }
-      if (warning.contains("Temperatur ist zu niedrig")) {
-        tips.add("Stelle die Pflanze an einen wärmeren Ort.");
+      if (warning.contains("Temperature is too low")) {
+        tips.add("Move the plant to a warmer location.");
       }
-      if (warning.contains("Temperatur ist zu hoch")) {
-        tips.add("Stelle die Pflanze an einen kühleren Ort.");
+      if (warning.contains("Temperature is too high")) {
+        tips.add("Move the plant to a cooler location.");
       }
     }
 
     PlantCareInstruction instructions = plant.getSpecies().getCareInstruction();
     long wateringInterval = instructions.getWateringIntervalDays();
-    long daysSinceLastWatering = ChronoUnit.DAYS.between(managedPlant.lastWatered, LocalDateTime.now());
+    long daysSinceLastWatering =
+        ChronoUnit.DAYS.between(managedPlant.lastWatered, LocalDateTime.now());
 
     if (daysSinceLastWatering >= wateringInterval) {
       tips.add(String.format(
-          "Es sind %d Tage seit dem letzten Gießen vergangen (Empfehlung: %d Tage). Es könnte Zeit sein, die Feuchtigkeit zu prüfen.",
+          "It has been %d days since last watering (recommended: every %d days). Consider checking the moisture level.",
           daysSinceLastWatering,
           wateringInterval
       ));
     }
 
-    // Weitere Tipps wie custom care instructions können hier hinzugefügt werden.
-
     if (tips.isEmpty()) {
-      tips.add("Alles in Ordnung! Keine besonderen Maßnahmen erforderlich.");
+      tips.add("Everything is fine! No special care needed.");
     }
+
     return tips;
   }
 
   /**
-   * Simuliert einen Schritt z.B. eine Stunde
+   * Simulates the passing of one hour for all registered plants by updating sensor values.
    */
   @Override
   public void simulate() {
@@ -160,23 +166,47 @@ public class PlantCareServiceImpl implements PlantCareService {
       Plant plant = entry.getKey();
       ManagedPlant managedPlant = entry.getValue();
 
-      // MoistureSensor
       double newMoisture = managedPlant.moistureSensor.generateData();
       plant.setMoistureLevel(newMoisture);
 
-      // TemperatureSensor
       managedPlant.temperatureSensor.generateData();
     }
   }
 
+  /**
+   * Waters the specified plant and resets its last watered timestamp.
+   *
+   * @param plant the plant to water
+   */
+  public void waterPlant(Plant plant) {
+    ManagedPlant managedPlant = getManagedPlantOrThrow(plant);
+    managedPlant.moistureSensor.water();
+    plant.setMoistureLevel(managedPlant.moistureSensor.getCurrentMoisture());
+
+    managedPlant.lastWatered = LocalDateTime.now();
+  }
+
+  /**
+   * Retrieves the managed plant wrapper or throws an exception if not registered.
+   *
+   * @param plant the plant to retrieve
+   * @return the corresponding {@code ManagedPlant} object
+   * @throws IllegalArgumentException if the plant is not registered
+   */
   private ManagedPlant getManagedPlantOrThrow(Plant plant) {
     ManagedPlant managedPlant = managedPlants.get(plant);
     if (managedPlant == null) {
-      throw new IllegalArgumentException("Pflanze '" + plant.getName() + "' ist nicht registriert.");
+      throw new IllegalArgumentException("Plant '" + plant.getName() + "' is not registered.");
     }
     return managedPlant;
   }
 
+  /**
+   * Parses the ideal environmental conditions from the plant species.
+   *
+   * @param species the species of the plant
+   * @return a new {@code IdealCondition} object
+   */
   private IdealCondition parseIdealCondition(PlantSpecies species) {
     try {
       String tempRange = String.valueOf(species.getIdealTemperature()).replace("°C", "").trim();
@@ -189,17 +219,9 @@ public class PlantCareServiceImpl implements PlantCareService {
 
       return new IdealCondition(maxTemp, minTemp, idealMoisture);
     } catch (Exception e) {
-      System.err.println("Konnte Idealbedingungen für " + species.getName() + " nicht parsen. Verwende Standardwerte.");
+      System.err.println(
+          "Could not parse ideal conditions for " + species.getName() + ". Using default values.");
       return new IdealCondition(25, 18, 50);
     }
-  }
-
-  public void waterPlant(Plant plant) {
-    ManagedPlant managedPlant = getManagedPlantOrThrow(plant);
-    managedPlant.moistureSensor.water();
-    plant.setMoistureLevel(managedPlant.moistureSensor.getCurrentMoisture());
-
-    // Zeitstempel letztes gießen aktualisieren
-    managedPlant.lastWatered = LocalDateTime.now();
   }
 }
