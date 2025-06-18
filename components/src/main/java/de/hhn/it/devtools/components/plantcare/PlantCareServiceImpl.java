@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Implementation of the PlantCareService interface
+ * Implementation of the {@link PlantCareService} interface.
  */
 public class PlantCareServiceImpl implements PlantCareService {
 
@@ -23,6 +23,12 @@ public class PlantCareServiceImpl implements PlantCareService {
     final TemperatureSensor temperatureSensor;
     LocalDateTime lastWatered;
 
+    /**
+     * Constructs a managed plant container with moisture and temperature sensors.
+     *
+     * @param moisture    the moisture sensor assigned to the plant
+     * @param temperature the temperature sensor assigned to the plant
+     */
     ManagedPlant(Sensor moisture, Sensor temperature) {
       this.moistureSensor = (MoistureSensor) Objects.requireNonNull(moisture);
       this.temperatureSensor = (TemperatureSensor) Objects.requireNonNull(temperature);
@@ -40,7 +46,7 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Registers a plant for monitoring.
+   * Registers a new plant along with its sensors for monitoring.
    *
    * @param plant       the plant to monitor
    * @param moisture    configuration for the moisture sensor
@@ -55,6 +61,7 @@ public class PlantCareServiceImpl implements PlantCareService {
   /**
    * Returns the simulated sensor data for a plant.
    *
+   * @param plant the plant to inspect
    * @return the current condition of the plant
    */
   @Override
@@ -169,6 +176,13 @@ public class PlantCareServiceImpl implements PlantCareService {
     }
   }
 
+  /**
+   * Retrieves the managed plant wrapper or throws an exception if not registered.
+   *
+   * @param plant the plant to retrieve
+   * @return the corresponding {@code ManagedPlant} object
+   * @throws IllegalArgumentException if the plant is not registered
+   */
   private ManagedPlant getManagedPlantOrThrow(Plant plant) {
     ManagedPlant managedPlant = managedPlants.get(plant);
     if (managedPlant == null) {
@@ -177,6 +191,12 @@ public class PlantCareServiceImpl implements PlantCareService {
     return managedPlant;
   }
 
+  /**
+   * Parses the ideal environmental conditions from the plant species.
+   *
+   * @param species the species of the plant
+   * @return a new {@code IdealCondition} object
+   */
   private IdealCondition parseIdealCondition(PlantSpecies species) {
     try {
       String tempRange = String.valueOf(species.getIdealTemperature()).replace("°C", "").trim();
@@ -194,6 +214,11 @@ public class PlantCareServiceImpl implements PlantCareService {
     }
   }
 
+  /**
+   * Waters the specified plant and resets its last watered timestamp.
+   *
+   * @param plant the plant to water
+   */
   public void waterPlant(Plant plant) {
     ManagedPlant managedPlant = getManagedPlantOrThrow(plant);
     managedPlant.moistureSensor.water();

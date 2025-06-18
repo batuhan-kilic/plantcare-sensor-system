@@ -70,7 +70,6 @@ public class MoistureSensor implements Sensor {
     double evap = baseDrop + dailyAmplitude * Math.sin(angle);
 
     double noise = (random.nextDouble() - 0.5) * 2 * maxNoise;
-
     double loss = Math.max(0, evap + noise);
 
     currentMoisture = Math.max(0, currentMoisture - loss);
@@ -81,7 +80,7 @@ public class MoistureSensor implements Sensor {
   }
 
   /**
-   * Resets the sensor value to 100%, as if the plant had just been watered.
+   * Simulates watering the plant by setting the moisture level to 100%.
    */
   public void water() {
     currentMoisture = 100.0;
