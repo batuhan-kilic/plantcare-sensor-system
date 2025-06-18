@@ -1,6 +1,7 @@
 package de.hhn.it.devtools.components.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.Sensor;
+import java.time.LocalDateTime;
 import java.util.Random;
 
 /**
@@ -25,6 +26,7 @@ public class TemperatureSensor implements Sensor {
   private final double maxNoise;
 
   private int currentHour;
+  private LocalDateTime lastTimestamp;
   private final Random rand = new Random();
 
   /**
@@ -59,7 +61,9 @@ public class TemperatureSensor implements Sensor {
     double base = averageTemperature + amplitude * Math.sin(angle);
     double noise = (rand.nextDouble() - 0.5) * 2 * maxNoise;
 
+    lastTimestamp = LocalDateTime.now();
     currentHour = (currentHour + 1) % 24;
+
     return base + noise;
   }
 
@@ -82,6 +86,15 @@ public class TemperatureSensor implements Sensor {
     double angle = 2 * Math.PI * currentHour / 24.0 - Math.PI / 2;
     double base = averageTemperature + amplitude * Math.sin(angle);
     double noise = (rand.nextDouble() - 0.5) * 2 * maxNoise;
+
+    lastTimestamp = LocalDateTime.now();
     return base + noise;
+  }
+
+  /**
+   *  @return the timestamp of the last generated or fetched reading.
+   */
+  public LocalDateTime getLastTimestamp(){
+    return lastTimestamp;
   }
 }
