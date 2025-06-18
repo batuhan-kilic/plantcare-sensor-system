@@ -10,13 +10,13 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Implementierung des PlantCareService-Interfaces.
+ * Implementation of the PlantCareService interface
  */
 public class PlantCareServiceImpl implements PlantCareService {
 
   /**
-   * Private innere Klasse, um die zu einer Pflanze gehörenden Sensoren zu bündeln.
-   * Leichter wartbar als zwei Maps für die Sensoren zu verwalten.
+   * Private inner class to bundle the sensors belonging to a plant.
+   * Easier to maintain than managing two separate maps for the sensors.
    */
   private static class ManagedPlant {
     final MoistureSensor moistureSensor;
@@ -33,18 +33,18 @@ public class PlantCareServiceImpl implements PlantCareService {
   private final Map<Plant, ManagedPlant> managedPlants;
 
   /**
-   * Konstruktor, in welchem nur die managedPlants-Map erstellt wird.
+   * Constructor that initializes only the managedPlants map.
    */
   public PlantCareServiceImpl() {
     this.managedPlants = new HashMap<>();
   }
 
   /**
-   * Registriert eine Pflanze.
+   * Registers a plant for monitoring.
    *
-   * @param plant       die zu überwachende Pflanze
-   * @param moisture    die Konfiguration des Feuchtigkeitssensors
-   * @param temperature die Konfiguration des Temperatursensors
+   * @param plant       the plant to monitor
+   * @param moisture    configuration for the moisture sensor
+   * @param temperature configuration for the temperature sensor
    */
   @Override
   public void registerPlant(Plant plant, Sensor moisture, Sensor temperature) {
@@ -53,9 +53,9 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Liefert die simulierten Sensordaten für eine Pflanze.
+   * Returns the simulated sensor data for a plant.
    *
-   * @return der aktuelle Zustand der Pflanze
+   * @return the current condition of the plant
    */
   @Override
   public PlantCondition getCurrentCondition(Plant plant) {
@@ -68,11 +68,11 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Prüft, ob sich der Zustand innerhalb der idealen Werte befindet.
+   * Checks whether the condition falls within the ideal ranges.
    *
-   * @param current aktuelle Sensordaten
-   * @param ideal   ideale Umweltbedingungen
-   * @return true, wenn die Pflanze gesund ist; sonst false
+   * @param current the current sensor data
+   * @param ideal   the ideal environmental conditions
+   * @return        true if the plant is healthy; false otherwise
    */
   @Override
   public boolean isHealthy(PlantCondition current, IdealCondition ideal) {
@@ -80,11 +80,11 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Gibt eine Liste von Warnmeldungen zurück, wenn Werte außerhalb der Idealbereiche liegen.
+   * Returns a list of warning messages when values are outside the ideal ranges.
    *
-   * @param current aktuelle Sensordaten
-   * @param ideal   ideale Umweltbedingungen
-   * @return Liste von Warnmeldungen
+   * @param current the current sensor data
+   * @param ideal   the ideal environmental conditions
+   * @return        a list of warning messages
    */
   @Override
   public List<String> getWarnings(PlantCondition current, IdealCondition ideal) {
@@ -107,9 +107,9 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Liefert eine Liste von Pflegehinweisen.
+   * Returns a list of care tips for a plant.
    *
-   * @return Liste von Tipps zur Pflanzenpflege
+   * @return a list of plant care tips
    */
   @Override
   public List<String> getCareTips(Plant plant) {
@@ -152,7 +152,7 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Simuliert einen Schritt z.B. eine Stunde
+   * Simulates a single time step (one hour).
    */
   @Override
   public void simulate() {
@@ -199,7 +199,7 @@ public class PlantCareServiceImpl implements PlantCareService {
     managedPlant.moistureSensor.water();
     plant.setMoistureLevel(managedPlant.moistureSensor.getCurrentMoisture());
 
-    // Zeitstempel letztes gießen aktualisieren
+    // Updates latest timestamp
     managedPlant.lastWatered = LocalDateTime.now();
   }
 }

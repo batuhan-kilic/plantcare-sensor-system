@@ -3,56 +3,63 @@ package de.hhn.it.devtools.apis.plantcare;
 import java.util.List;
 
 /**
- * Fassade zur Verwaltung und Überwachung von der Pflanze
- * */
+ * Facade for managing and monitoring plants
+ */
 
 public interface PlantCareService {
 
   /**
-   * Registriert eine Pflanze.
+   * Registers a plant for monitoring.
    *
-   * @param plant       die zu überwachende Pflanze
-   * @param moisture    die Konfiguration des Feuchtigkeitssensors
-   * @param temperature die Konfiguration des Temperatursensors
+   * @param plant       the plant to monitor
+   * @param moisture    configuration for the moisture sensor
+   * @param temperature configuration for the temperature sensor
    */
   void registerPlant(Plant plant, Sensor moisture, Sensor temperature);
 
   /**
-   * Liefert die simulierten Sensordaten für eine Pflanze.
+   * Returns the simulated sensor data for a plant.
    *
-   * @param plant die angefragte Pflanze
-   * @return      der aktuelle Zustand der Pflanze
+   * @param plant the requested plant
+   * @return      the current condition of the plant
    */
   PlantCondition getCurrentCondition(Plant plant);
 
   /**
-   * Prüft, ob sich der Zustand innerhalb der idealen Werte befindet.
+   * Checks whether the condition falls within the ideal ranges.
    *
-   * @param current aktuelle Sensordaten
-   * @param ideal   ideale Umweltbedingungen
-   * @return        true, wenn die Pflanze gesund ist; sonst false
+   * @param current the current sensor data
+   * @param ideal   the ideal environmental conditions
+   * @return        true if the plant is healthy; false otherwise
    */
   boolean isHealthy(PlantCondition current, IdealCondition ideal);
 
   /**
-   * Gibt eine Liste von Warnmeldungen zurück, wenn Werte außerhalb der Idealbereiche liegen.
+   * Returns a list of warning messages when values are outside the ideal ranges.
    *
-   * @param current aktuelle Sensordaten
-   * @param ideal   ideale Umweltbedingungen
-   * @return        Liste von Warnmeldungen
+   * @param current the current sensor data
+   * @param ideal   the ideal environmental conditions
+   * @return        a list of warning messages
    */
   List<String> getWarnings(PlantCondition current, IdealCondition ideal);
 
   /**
-   * Liefert eine Liste von Pflegehinweisen.
+   * Returns a list of care tips for a specific plant.
    *
-   * @param plant die angefragte Pflanze
-   * @return Liste von Tipps zur Pflanzenpflege
+   * @param plant the requested plant
+   * @return      a list of plant care tips
    */
   List<String> getCareTips(Plant plant);
 
   /**
-   * Simuliert einen Schritt z. B. eine Stunde
+   * Simulates the passing of one hour.
    */
   void simulate();
+
+  /**
+   * Simulates watering a plant.
+   *
+   * @param plant Plant to be watered.
+   */
+  void waterPlant(Plant plant);
 }

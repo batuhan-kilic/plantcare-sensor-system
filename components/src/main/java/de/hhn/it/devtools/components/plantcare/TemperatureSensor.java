@@ -5,20 +5,18 @@ import java.time.LocalDateTime;
 import java.util.Random;
 
 /**
- * TemperatureSensor simuliert einen realen Temperatursensor, welcher stündlich einen Messwert
- * liefert. Jeder Aufruf der generateData()-Methode gilt als eine Stunde in der Simulation.
+ * TemperatureSensor simulates a real temperature sensor that provides an hourly measurement.
+ * Each invocation of generateData() represents one hour in the simulation.
  *
  * <ul>
- *    Der Temperaturverlauf innerhalb von 24 Stunden folgt einer
- *    Sinuskurve: Das Tagesmaximum liegt standardmäßig gegen 16 Uhr,
- *    das Minimum kurz vor 4 Uhr.
- *    Um die Messwerte natürlicher wirken zu lassen, wird ein kleiner,
- *    zufälliger Rauschanteil hinzugefügt.
- *    Über den Konstruktor lassen sich Mittelwert, Amplitude und
- *    Rauschstärke leicht an verschiedenen Szenarien anpassen.
+ *   The temperature profile over 24 hours follows a sinusoidal curve:
+ *   the daily maximum typically occurs around 4 PM, the minimum just before 4 AM.
+ *   To make the readings more natural, a small random noise component is added.
+ *   Through the constructor, the mean value, amplitude, and noise level can be
+ *   easily adjusted for different scenarios.
  * </ul>
  * <p>
- * Für unser Usecase: Standardkonstruktor für einen Raum.
+ * For our use case: default constructor for an indoor environment.
  */
 public class TemperatureSensor implements Sensor {
   private double averageTemperature;
@@ -30,18 +28,19 @@ public class TemperatureSensor implements Sensor {
   private final Random rand = new Random();
 
   /**
-   * Erstellt einen Sensor mit 22 °C +- 6 °C und +- 0,5 °C Rauschen.
+   * Creates a TemperatureSensor with default settings:
+   * 22 °C average, ±6 °C daily amplitude, ±0.5 °C random noise.
    */
   public TemperatureSensor() {
     this(22.0, 6.0, 0.5);
   }
 
   /**
-   * Vollparametrisierter Konstruktor.
+   * Creates a TemperatureSensor with custom parameters.
    *
-   * @param averageTemperature Tagesmittel (°C)
-   * @param amplitude          Abstand vom Mittelwert zum Tagesmaximum bzw. -minimum (°C)
-   * @param maxNoise           maximale zufällige Abweichung (+- °C)
+   * @param averageTemperature daily average temperature in °C
+   * @param amplitude          deviation from average to daily max/min in °C
+   * @param maxNoise           maximum random deviation in °C
    */
   public TemperatureSensor(double averageTemperature, double amplitude, double maxNoise) {
     this.averageTemperature = averageTemperature;
@@ -50,10 +49,11 @@ public class TemperatureSensor implements Sensor {
   }
 
   /**
-   * Liefert den nächsten stündlichen Messwert.
-   * Nach 24 Aufrufen liegt ein kompletter Tag vor.
+   * Generates the next hourly temperature reading. The value is computed
+   * along a sinusoidal daily cycle plus a random noise offset.
+   * Updates the timestamp to the current time.
    *
-   * @return Temperatur in °C
+   * @return the generated temperature in °C
    */
   @Override
   public double generateData() {
@@ -68,19 +68,20 @@ public class TemperatureSensor implements Sensor {
   }
 
   /**
-   * Überspringt eine beliebige Anzahl Stunden, ohne Zwischenwerte zu
-   * erzeugen – praktisch für Tests oder um die Simulation „vorzuspulen“.
+   * Skips a specified number of hours without generating intermediate values –
+   * useful for testing.
    *
-   * @param hours Anzahl der zu überspringenden Stunden (kann negativ sein)
+   * @param hours the number of hours to skip (can be negative)
    */
+  @Override
   public void skipHours(int hours) {
     currentHour = Math.floorMod(currentHour + hours, 24);
   }
 
   /**
-   * Gibt die aktuelle Temperatur zurück, ohne die Simulation voranzutreiben.
+   * Returns the current temperature without advancing the simulation.
    *
-   * @return die Temperatur in °C
+   * @return the current temperature in °C
    */
   public double getCurrentTemperature() {
     double angle = 2 * Math.PI * currentHour / 24.0 - Math.PI / 2;
@@ -92,8 +93,11 @@ public class TemperatureSensor implements Sensor {
   }
 
   /**
-   *  @return the timestamp of the last generated or fetched reading.
+   * Returns the timestamp of the last generated or fetched reading.
+   *
+   * @return the timestamp of the last reading
    */
+  @Override
   public LocalDateTime getLastTimestamp(){
     return lastTimestamp;
   }
