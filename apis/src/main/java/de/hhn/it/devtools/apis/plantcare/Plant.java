@@ -1,31 +1,81 @@
 package de.hhn.it.devtools.apis.plantcare;
 
+/**
+ * Represents a plant with its name, species, moisture level, and location.
+ */
 public class Plant {
-    private final String name;
-    private final PlantSpecies species;
-    private double moistureLevel;
-    private String location;
+  private final String name;
+  private final PlantSpecies species;
+  private double moistureLevel;
+  private String location;
 
-    public Plant(String name, PlantSpecies species, String location) {
-        this.name = name;
-        this.species = species;
-        this.moistureLevel = 100.0;
-        this.location = location;
-    }
+  /**
+   * Constructs a new Plant with the given name, species, and location.
+   * The initial moisture level is set to 100%.
+   *
+   * @param name     the name of the plant
+   * @param species  the species of the plant
+   * @param location the location where the plant is placed
+   */
+  public Plant(String name, PlantSpecies species, String location) {
+    this.name = name;
+    this.species = species;
+    this.moistureLevel = 100.0;
+    this.location = location;
+  }
 
-    public String getName() { return name; }
-    public PlantSpecies getSpecies() { return species; }
-    public double getMoistureLevel() { return moistureLevel; }
+  /**
+   * Gets the name of the plant.
+   *
+   * @return the plant's name
+   */
+  public String getName() {
+    return name;
+  }
 
-    public void setMoistureLevel(double level) {
-        this.moistureLevel = Math.max(0, Math.min(100, level));
-    }
+  /**
+   * Gets the species of the plant.
+   *
+   * @return the plant's species
+   */
+  public PlantSpecies getSpecies() {
+    return species;
+  }
 
-    public String getLocation() {
-        return location;
-    }
+  /**
+   * Gets the current moisture level of the plant.
+   *
+   * @return the moisture level (0 to 100)
+   */
+  public double getMoistureLevel() {
+    return moistureLevel;
+  }
 
-    public boolean needsWatering() {
-        return moistureLevel < species.getCareInstruction().getMinMoisture();
-    }
+  /**
+   * Sets the moisture level of the plant.
+   * The value is clamped between 0 and 100.
+   *
+   * @param level the new moisture level
+   */
+  public void setMoistureLevel(double level) {
+    this.moistureLevel = Math.max(0, Math.min(100, level));
+  }
+
+  /**
+   * Gets the location of the plant.
+   *
+   * @return the plant's location
+   */
+  public String getLocation() {
+    return location;
+  }
+
+  /**
+   * Determines whether the plant needs watering.
+   *
+   * @return true if the current moisture level is below the species' minimum requirement
+   */
+  public boolean needsWatering() {
+    return moistureLevel < species.getCareInstruction().getMinMoisture();
+  }
 }

@@ -1,19 +1,19 @@
 package de.hhn.it.devtools.apis.plantcare;
 
 /**
- * Beschreibt die idealen Bedingungen für eine Pflanze.
+ * Describes the ideal conditions for a plant.
  *
- * @param maxTemperature maximale ideale Temperatur
- * @param minTemperature minimale ideale Temperatur
- * @param idealMoisture  ideale Feuchtigkeit
+ * @param maxTemperature the maximum ideal temperature
+ * @param minTemperature the minimum ideal temperature
+ * @param idealMoisture  the ideal moisture level
  */
 public record IdealCondition(double maxTemperature, double minTemperature, double idealMoisture) {
 
   /**
-   * Prüft, ob die aktuellen Zustände innerhalb der idealen Werte liegen.
+   * Checks whether the current plant condition is within the ideal range.
    *
-   * @param current aktuelle Sensordaten
-   * @return true, wenn alle Werte innerhalb der idealen Werte liegen, sonst false
+   * @param current the current sensor data
+   * @return true if all values are within the ideal range, false otherwise
    */
   public boolean isWithinIdeal(PlantCondition current) {
     return current.temperature() >= minTemperature
@@ -23,6 +23,7 @@ public record IdealCondition(double maxTemperature, double minTemperature, doubl
 
   @Override
   public String toString() {
-    return String.format("Ideal: %.1f°C–%.1f°C | %.1f%%", minTemperature, maxTemperature, idealMoisture);
+    return String.format("Ideal: %.1f°C–%.1f°C | %.1f%%", minTemperature, maxTemperature,
+        idealMoisture);
   }
 }
