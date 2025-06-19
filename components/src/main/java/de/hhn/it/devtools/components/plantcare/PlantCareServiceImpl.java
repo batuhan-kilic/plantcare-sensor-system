@@ -1,6 +1,14 @@
 package de.hhn.it.devtools.components.plantcare;
 
-import de.hhn.it.devtools.apis.plantcare.*;
+import de.hhn.it.devtools.apis.plantcare.IdealCondition;
+import de.hhn.it.devtools.apis.plantcare.Plant;
+import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
+import de.hhn.it.devtools.apis.plantcare.PlantCareService;
+import de.hhn.it.devtools.apis.plantcare.PlantCondition;
+import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
+import de.hhn.it.devtools.apis.plantcare.Sensor;
+import de.hhn.it.devtools.components.plantcare.MoistureSensor;
+import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -130,6 +138,9 @@ public class PlantCareServiceImpl implements PlantCareService {
       if (warning.contains("Bodenfeuchtigkeit ist zu niedrig")) {
         tips.add("Gieße die Pflanze!");
       }
+      if (warning.contains("Bodenfeuchtigkeit ist zu hoch")) {
+        tips.add("Die Erde ist zu feucht. Staunässe vermeiden und vorerst nicht gießen.");
+      }
       if (warning.contains("Temperatur ist zu niedrig")) {
         tips.add("Stelle die Pflanze an einen wärmeren Ort.");
       }
@@ -150,8 +161,6 @@ public class PlantCareServiceImpl implements PlantCareService {
       ));
     }
 
-    // Weitere Tipps wie custom care instructions können hier hinzugefügt werden.
-
     if (tips.isEmpty()) {
       tips.add("Alles in Ordnung! Keine besonderen Maßnahmen erforderlich.");
     }
@@ -167,12 +176,11 @@ public class PlantCareServiceImpl implements PlantCareService {
       Plant plant = entry.getKey();
       ManagedPlant managedPlant = entry.getValue();
 
-      // MoistureSensor
       double newMoisture = managedPlant.moistureSensor.generateData();
       plant.setMoistureLevel(newMoisture);
 
-      // TemperatureSensor
-      managedPlant.temperatureSensor.generateData();
+      double newTemp = managedPlant.temperatureSensor.generateData();
+      // plant.setTemperature(newTemp);
     }
   }
 
@@ -199,18 +207,18 @@ public class PlantCareServiceImpl implements PlantCareService {
    */
   private IdealCondition parseIdealCondition(PlantSpecies species) {
     try {
-      String tempRange = String.valueOf(species.getIdealTemperature()).replace("°C", "").trim();
-      String[] temps = tempRange.split("–|-");
-
-      double minTemp = Double.parseDouble(temps[0].trim());
-      double maxTemp = Double.parseDouble(temps[1].trim());
+      // Create a tolerance range around this ideal value
+      double idealTemp = Double.parseDouble(species.getIdealTemperature());
+      double tolerance = 4.0; // +/- 4 Grad Celsius as tolerance
+      double minTemp = idealTemp - tolerance;
+      double maxTemp = idealTemp + tolerance;
 
       double idealMoisture = species.getCareInstruction().getMinMoisture() + 15;
 
       return new IdealCondition(maxTemp, minTemp, idealMoisture);
     } catch (Exception e) {
       System.err.println("Konnte Idealbedingungen für " + species.getName() + " nicht parsen. Verwende Standardwerte.");
-      return new IdealCondition(25, 18, 50);
+      return new IdealCondition(25, 18, 50); // Fallback-Werte
     }
   }
 
@@ -223,8 +231,6 @@ public class PlantCareServiceImpl implements PlantCareService {
     ManagedPlant managedPlant = getManagedPlantOrThrow(plant);
     managedPlant.moistureSensor.water();
     plant.setMoistureLevel(managedPlant.moistureSensor.getCurrentMoisture());
-
-    // Updates latest timestamp
     managedPlant.lastWatered = LocalDateTime.now();
   }
 }
