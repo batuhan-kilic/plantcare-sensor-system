@@ -42,6 +42,14 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
+   * Default constructor for module service loading.
+   * Initializes with a new default ScenarioController.
+   */
+  public PlantCareServiceImpl() {
+    this(new ScenarioController());
+  }
+
+  /**
    * Registers a plant and its associated sensors.
    *
    * @param plant       the plant to register
