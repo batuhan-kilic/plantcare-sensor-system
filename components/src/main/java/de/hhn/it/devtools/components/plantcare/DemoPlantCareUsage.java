@@ -6,32 +6,31 @@ import java.util.List;
 
 /**
  * Demo application for simulating and displaying plant conditions using
- * PlantCareService and DemoControlFacade.
+ * PlantCareService, DemoControlFacade and PlantConditionEvaluator.
  */
 public class DemoPlantCareUsage {
 
   public static void main(String[] args) {
-    // Create plant care service and demo control facade
+    // Create services
     PlantCareService plantCareService = new PlantCareServiceImpl();
     DemoControlFacade demoControl = new DemoPlantCareUsageImpl();
+    PlantConditionEvaluator evaluator = new PlantConditionEvaluator();
 
-    // Create example plants
-    PlantCareInstruction tulipCare = new PlantCareInstruction(30, 2);
-    PlantSpecies tulip = new PlantSpecies("Tulpe", tulipCare, 18.0, 10.5);
-    Plant tulip1 = new Plant("Tulpe 1", tulip, "Fensterbank");
-
+    // Define care instructions
+    PlantCareInstruction tulipCare = new PlantCareInstruction(30, 2);     // minMoisture, wateringInterval
     PlantCareInstruction cactusCare = new PlantCareInstruction(10, 14);
-    PlantSpecies cactus = new PlantSpecies("Kaktus", cactusCare, 20.0, 10.5);
+
+    // Create plant species using doubles for temperature and moisture
+    PlantSpecies tulip = new PlantSpecies("Tulpe", tulipCare, 18.0, 25.0, 60.0);
+    PlantSpecies cactus = new PlantSpecies("Kaktus", cactusCare, 20.0, 35.0, 40.0);
+
+    // Create plant instances
+    Plant tulip1 = new Plant("Tulpe 1", tulip, "Fensterbank");
     Plant cactus1 = new Plant("Kaktus 1", cactus, "Regal");
 
-    // Register plants with new sensors
-    MoistureSensor tulipMoisture = new MoistureSensor();
-    TemperatureSensor tulipTemp = new TemperatureSensor();
-    plantCareService.registerPlant(tulip1, tulipMoisture, tulipTemp);
-
-    MoistureSensor cactusMoisture = new MoistureSensor();
-    TemperatureSensor cactusTemp = new TemperatureSensor();
-    plantCareService.registerPlant(cactus1, cactusMoisture, cactusTemp);
+    // Register plants with sensors
+    plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
+    plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
 
     // Simulate passage of time (e.g. 6 hours)
     demoControl.skipHours(6);
@@ -39,13 +38,17 @@ public class DemoPlantCareUsage {
 
     // Output sensor data and recommendations
     System.out.println("=== Zeitsprung: " + demoControl.getCurrentHour() + " Uhr ===");
-    System.out.println("Temperatur: " + demoControl.getCurrentTemperature() + " °C");
-    System.out.println("Feuchtigkeit: " + demoControl.getCurrentMoisture() + " %");
+    System.out.printf("Temperatur: %.1f °C%n", demoControl.getCurrentTemperature());
+    System.out.printf("Feuchtigkeit: %.1f %% %n", demoControl.getCurrentMoisture());
 
     for (Plant plant : List.of(tulip1, cactus1)) {
       System.out.println("\n==== " + plant.getName() + " ====");
       PlantCondition current = plantCareService.getCurrentCondition(plant);
-      IdealCondition ideal = new IdealCondition(25, 18, 50);
+
+      // Create ideal condition from species
+      PlantSpecies species = plant.getSpecies();
+      IdealCondition ideal = new IdealCondition(species.getMaxTemperature(), species.getMinTemperature(), species.getIdealMoisture()
+      );
 
       System.out.println("Aktueller Zustand: " + current);
       System.out.println("Ist gesund? " + (plantCareService.isHealthy(current, ideal) ? "Ja" : "Nein"));
@@ -61,6 +64,11 @@ public class DemoPlantCareUsage {
         System.out.println("Pflegehinweise:");
         tips.forEach(t -> System.out.println("  - " + t));
       }
+
+      // Extra: Structured moisture evaluation (GREEN, YELLOW, RED)
+      PlantConditionEvaluator.ConditionLevel level =
+          evaluator.evaluateMoistureLevel(current, species);
+      System.out.println("Zustand der Feuchtigkeit: " + level);
     }
   }
 }
