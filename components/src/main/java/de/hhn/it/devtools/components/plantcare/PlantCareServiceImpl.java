@@ -223,18 +223,10 @@ public class PlantCareServiceImpl implements PlantCareService {
    * @return the ideal condition
    */
   private IdealCondition parseIdealCondition(PlantSpecies species) {
-    try {
-      double idealTemp = Double.parseDouble(species.getIdealTemperature());
-      double tolerance = 4.0;
-      double minTemp = idealTemp - tolerance;
-      double maxTemp = idealTemp + tolerance;
-
-      double idealMoisture = species.getCareInstruction().getMinMoisture() + 15;
-
-      return new IdealCondition(maxTemp, minTemp, idealMoisture);
-    } catch (Exception e) {
-      System.err.println("Could not parse ideal condition for species " + species.getName() + ". Using fallback values.");
-      return new IdealCondition(25, 18, 50);
-    }
+    return new IdealCondition(
+        species.getMaxIdealTemperature(),
+        species.getMinIdealTemperature(),
+        species.getIdealMoisture()
+    );
   }
 }
