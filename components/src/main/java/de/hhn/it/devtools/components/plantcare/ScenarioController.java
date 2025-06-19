@@ -30,6 +30,18 @@ public class ScenarioController {
   public void setScenario(Scenario scenario) {
     this.activeScenario = scenario;
   }
+  public void applyScenario(MoistureSensor sensor) {
+    if (activeScenario != null) {
+      activeScenario.apply(sensor);
+    }
+  }
+
+  public void applyScenario(TemperatureSensor sensor) {
+    if (activeScenario != null) {
+      activeScenario.apply(sensor);
+    }
+  }
+
 
   /**
    * Adjusts the given moisture value based on the active scenario.

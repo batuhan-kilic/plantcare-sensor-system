@@ -76,4 +76,10 @@ public enum Scenario {
   public String toString() {
     return displayName;
   }
+
+  public void apply(MoistureSensor sensor) {
+  }
+
+  public void apply(TemperatureSensor sensor) {
+  }
 }

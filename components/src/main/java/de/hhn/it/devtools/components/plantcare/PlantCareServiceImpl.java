@@ -1,37 +1,24 @@
 package de.hhn.it.devtools.components.plantcare;
 
-import de.hhn.it.devtools.apis.plantcare.IdealCondition;
-import de.hhn.it.devtools.apis.plantcare.Plant;
-import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
-import de.hhn.it.devtools.apis.plantcare.PlantCareService;
-import de.hhn.it.devtools.apis.plantcare.PlantCondition;
-import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
-import de.hhn.it.devtools.apis.plantcare.Sensor;
-import de.hhn.it.devtools.components.plantcare.MoistureSensor;
-import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
+import de.hhn.it.devtools.apis.plantcare.*;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
  * Implementation of the {@link PlantCareService} interface.
+ * Manages plants and their associated sensors, and simulates their environment.
  */
 public class PlantCareServiceImpl implements PlantCareService {
 
   /**
-   * Private inner class to bundle the sensors belonging to a plant.
+   * Helper class that bundles sensors for a specific plant.
    */
   private static class ManagedPlant {
     final MoistureSensor moistureSensor;
     final TemperatureSensor temperatureSensor;
     LocalDateTime lastWatered;
 
-    /**
-     * Constructs a managed plant container with moisture and temperature sensors.
-     *
-     * @param moisture    the moisture sensor assigned to the plant
-     * @param temperature the temperature sensor assigned to the plant
-     */
     ManagedPlant(Sensor moisture, Sensor temperature) {
       this.moistureSensor = (MoistureSensor) Objects.requireNonNull(moisture);
       this.temperatureSensor = (TemperatureSensor) Objects.requireNonNull(temperature);
@@ -41,21 +28,25 @@ public class PlantCareServiceImpl implements PlantCareService {
 
   private final Map<Plant, ManagedPlant> managedPlants;
   private final SensorHistoryManager historyManager;
+  private final ScenarioController scenarioController;
 
   /**
-   * Constructs the PlantCareServiceImpl with initialized sensor maps and history manager.
+   * Constructs a PlantCareServiceImpl with scenario controller support.
+   *
+   * @param scenarioController controller used to apply dynamic simulation scenarios
    */
-  public PlantCareServiceImpl() {
+  public PlantCareServiceImpl(ScenarioController scenarioController) {
     this.managedPlants = new HashMap<>();
     this.historyManager = new SensorHistoryManager();
+    this.scenarioController = Objects.requireNonNull(scenarioController);
   }
 
   /**
-   * Registers a new plant along with its sensors for monitoring.
+   * Registers a plant and its associated sensors.
    *
-   * @param plant       the plant to monitor
-   * @param moisture    the moisture sensor assigned to the plant
-   * @param temperature the temperature sensor assigned to the plant
+   * @param plant       the plant to register
+   * @param moisture    the moisture sensor
+   * @param temperature the temperature sensor
    */
   @Override
   public void registerPlant(Plant plant, Sensor moisture, Sensor temperature) {
@@ -64,10 +55,10 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Returns the simulated sensor data for a plant.
+   * Returns the current sensor data for the specified plant.
    *
    * @param plant the plant to inspect
-   * @return the current condition of the plant
+   * @return the current plant condition
    */
   @Override
   public PlantCondition getCurrentCondition(Plant plant) {
@@ -80,11 +71,11 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Checks whether the condition falls within the ideal ranges.
+   * Determines if the current condition is within the ideal range.
    *
-   * @param current the current sensor data
-   * @param ideal   the ideal environmental conditions
-   * @return true if the plant is healthy; false otherwise
+   * @param current the current sensor readings
+   * @param ideal   the ideal condition
+   * @return true if within range, false otherwise
    */
   @Override
   public boolean isHealthy(PlantCondition current, IdealCondition ideal) {
@@ -92,11 +83,11 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Returns a list of warning messages when values are outside the ideal ranges.
+   * Returns a list of warnings based on current vs. ideal conditions.
    *
-   * @param current the current sensor data
-   * @param ideal   the ideal environmental conditions
-   * @return a list of warning messages
+   * @param current the current condition
+   * @param ideal   the ideal condition
+   * @return list of warnings
    */
   @Override
   public List<String> getWarnings(PlantCondition current, IdealCondition ideal) {
@@ -108,20 +99,22 @@ public class PlantCareServiceImpl implements PlantCareService {
     if (current.temperature() > ideal.maxTemperature()) {
       warnings.add("Temperature is too high.");
     }
+
     if (current.moisture() < ideal.idealMoisture() - 10) {
       warnings.add("Soil moisture is too low.");
     }
     if (current.moisture() > ideal.idealMoisture() + 10) {
       warnings.add("Soil moisture is too high.");
     }
+
     return warnings;
   }
 
   /**
-   * Provides care tips based on the current condition of the plant.
+   * Provides care tips based on the plant's condition.
    *
-   * @param plant the plant to assess
-   * @return a list of care recommendations
+   * @param plant the plant to check
+   * @return list of care suggestions
    */
   @Override
   public List<String> getCareTips(Plant plant) {
@@ -132,14 +125,14 @@ public class PlantCareServiceImpl implements PlantCareService {
     List<String> tips = new ArrayList<>();
 
     for (String warning : warnings) {
-      if (warning.contains("Soil moisture is too low")) {
+      if (warning.contains("moisture is too low")) {
         tips.add("Water the plant.");
       }
-      if (warning.contains("Soil moisture is too high")) {
-        tips.add("Avoid overwatering. Let the soil dry out.");
+      if (warning.contains("moisture is too high")) {
+        tips.add("Soil is too moist. Avoid overwatering.");
       }
       if (warning.contains("Temperature is too low")) {
-        tips.add("Move the plant to a warmer spot.");
+        tips.add("Move the plant to a warmer location.");
       }
       if (warning.contains("Temperature is too high")) {
         tips.add("Move the plant to a cooler location.");
@@ -152,20 +145,20 @@ public class PlantCareServiceImpl implements PlantCareService {
 
     if (daysSinceLastWatering >= wateringInterval) {
       tips.add(String.format(
-          "It has been %d days since the last watering (recommended: %d days). Consider checking the moisture.",
-          daysSinceLastWatering,
-          wateringInterval
+          "It's been %d days since the last watering (recommended: %d days). Consider checking the moisture.",
+          daysSinceLastWatering, wateringInterval
       ));
     }
 
     if (tips.isEmpty()) {
-      tips.add("All good! No special actions required.");
+      tips.add("Everything is fine. No special care required.");
     }
+
     return tips;
   }
 
   /**
-   * Simulates a single time step by generating new sensor data and recording it.
+   * Simulates a time step and generates new sensor data, optionally modified by a scenario.
    */
   @Override
   public void simulate() {
@@ -173,27 +166,22 @@ public class PlantCareServiceImpl implements PlantCareService {
       Plant plant = entry.getKey();
       ManagedPlant managedPlant = entry.getValue();
 
+      // Apply scenario effects if active
+      scenarioController.applyScenario((MoistureSensor) managedPlant.moistureSensor);
+      scenarioController.applyScenario((TemperatureSensor) managedPlant.temperatureSensor);
+
+
       double newMoisture = managedPlant.moistureSensor.generateData();
       plant.setMoistureLevel(newMoisture);
       historyManager.recordMoisture(plant, newMoisture);
 
       double newTemp = managedPlant.temperatureSensor.generateData();
-      // Optionally: plant.setTemperature(newTemp);
+      // Optional: store temperature if needed
     }
   }
 
   /**
-   * Returns the historical moisture data for the given plant.
-   *
-   * @param plant the plant to retrieve data for
-   * @return a list of recorded moisture sensor values
-   */
-  public List<SensorData> getMoistureHistory(Plant plant) {
-    return historyManager.getMoistureHistory(plant);
-  }
-
-  /**
-   * Waters the specified plant and resets its last watered timestamp.
+   * Waters the plant and updates its internal state.
    *
    * @param plant the plant to water
    */
@@ -205,11 +193,20 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Retrieves the managed plant wrapper or throws an exception if not registered.
+   * Retrieves the moisture history for the given plant.
+   *
+   * @param plant the plant to look up
+   * @return list of historical moisture readings
+   */
+  public List<SensorData> getMoistureHistory(Plant plant) {
+    return historyManager.getMoistureHistory(plant);
+  }
+
+  /**
+   * Looks up a managed plant or throws an exception if not registered.
    *
    * @param plant the plant to retrieve
-   * @return the corresponding ManagedPlant object
-   * @throws IllegalArgumentException if the plant is not registered
+   * @return the ManagedPlant instance
    */
   private ManagedPlant getManagedPlantOrThrow(Plant plant) {
     ManagedPlant managedPlant = managedPlants.get(plant);
@@ -220,10 +217,10 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Parses the ideal environmental conditions from the plant species.
+   * Parses the ideal condition based on the species of the plant.
    *
-   * @param species the species of the plant
-   * @return a new IdealCondition object
+   * @param species the species to evaluate
+   * @return the ideal condition
    */
   private IdealCondition parseIdealCondition(PlantSpecies species) {
     try {
@@ -231,10 +228,12 @@ public class PlantCareServiceImpl implements PlantCareService {
       double tolerance = 4.0;
       double minTemp = idealTemp - tolerance;
       double maxTemp = idealTemp + tolerance;
+
       double idealMoisture = species.getCareInstruction().getMinMoisture() + 15;
+
       return new IdealCondition(maxTemp, minTemp, idealMoisture);
     } catch (Exception e) {
-      System.err.println("Could not parse ideal conditions for " + species.getName() + ". Using fallback values.");
+      System.err.println("Could not parse ideal condition for species " + species.getName() + ". Using fallback values.");
       return new IdealCondition(25, 18, 50);
     }
   }
