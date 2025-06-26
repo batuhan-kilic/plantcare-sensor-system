@@ -101,4 +101,12 @@ public class TemperatureSensor implements Sensor {
   public LocalDateTime getLastTimestamp(){
     return lastTimestamp;
   }
+
+  /**
+   * Resets the temperature sensor to the start of the daily cycle (ideal starting state).
+   */
+  public void resetToIdeal() {
+    currentHour = 0;
+    lastTimestamp = LocalDateTime.now();
+  }
 }

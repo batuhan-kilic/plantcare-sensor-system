@@ -125,4 +125,13 @@ public class MoistureSensor implements Sensor {
   public LocalDateTime getLastTimestamp() {
     return lastTimestamp;
   }
+
+  /**
+   * Resets the moisture sensor to ideal conditions: 100% soil moisture, start of daily cycle.
+   */
+  public void resetToIdeal() {
+    currentMoisture = 100.0;
+    currentHour = 0;
+    lastTimestamp = LocalDateTime.now();
+  }
 }
