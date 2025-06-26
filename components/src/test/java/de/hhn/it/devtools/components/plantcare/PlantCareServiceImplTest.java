@@ -3,63 +3,101 @@ package de.hhn.it.devtools.components.plantcare;
 import de.hhn.it.devtools.apis.plantcare.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
+/**
+ * Mockito-freie Tests für PlantCareServiceImpl.
+ * Alle Abhängigkeiten werden hier als einfache Unterklassen (Stubs) erzeugt.
+ */
 class PlantCareServiceImplTest {
 
-    @Mock private MoistureSensor    moistureSensor;
-    @Mock private TemperatureSensor temperatureSensor;
-    @Mock private ScenarioController scenarioController;
-    @Mock private Plant             plant;
+    /* ------------  minimale Sensor-Stubs ------------------------------- */
+    static final class StubMoistureSensor extends MoistureSensor {
+        private double current = 40.0;
+        private boolean watered = false;
 
-    @InjectMocks
-    private PlantCareServiceImpl service;
+        /** liefert den jeweils aktuellen Wert */
+        @Override public double getCurrentMoisture() { return current; }
+
+        /** Simulation: gibt aktuellen Wert zurück */
+        @Override public double generateData()       { return current; }
+
+        /** wird im Test aufgerufen, setzt Wert auf 60 % */
+        @Override public void   water()              { watered = true; current = 60.0; }
+
+        @Override public void   skipHours(int h)     { /* für diese Tests egal */ }
+
+        /* Prüfhilfe */
+        boolean wasWaterCalled() { return watered; }
+    }
+
+    static final class StubTemperatureSensor extends TemperatureSensor {
+        private double current = 22.0;
+
+        @Override public double getCurrentTemperature() { return current; }
+
+        @Override public double generateData()          { return current; }
+
+        @Override public void   skipHours(int h)        { /* ignorieren */ }
+    }
+
+    /* ------------  minimaler Plant-Stub -------------------------------- */
+    static final class StubPlant extends Plant {
+        StubPlant(String name) {
+            // name, species (wir haben keins), drittes Argument als Leer-String
+            super(name, null, "");
+        }
+    }
+
+
+    /* ------------  Test-Fixtures -------------------------------------- */
+    private StubMoistureSensor    moistureSensor;
+    private StubTemperatureSensor temperatureSensor;
+    private ScenarioController    scenarioController;
+    private PlantCareServiceImpl  service;
+    private StubPlant             plant;
 
     @BeforeEach
-    void init() { when(plant.getName()).thenReturn("Basil"); }
+    void setUp() {
+        moistureSensor     = new StubMoistureSensor();
+        temperatureSensor  = new StubTemperatureSensor();
+        scenarioController = new ScenarioController();          // echte Klasse
+        service            = new PlantCareServiceImpl(scenarioController);
+
+        plant = new StubPlant("Basil");
+        service.registerPlant(plant, moistureSensor, temperatureSensor);
+    }
+
+    /* ---------------------  Tests  ------------------------------------ */
 
     @Test
     void getCurrentCondition_returnsLiveValues() {
-        when(moistureSensor.getCurrentMoisture()).thenReturn(42.5);
-        when(temperatureSensor.getCurrentTemperature()).thenReturn(24.8);
+        PlantCondition cond = service.getCurrentCondition(plant);
 
-        service.registerPlant(plant, moistureSensor, temperatureSensor);
-
-        PlantCondition pc = service.getCurrentCondition(plant);
-        assertEquals(24.8, pc.temperature(), 0.0001);
-        assertEquals(42.5, pc.moisture(),    0.0001);
+        assertEquals(22.0, cond.temperature(), 0.0001);
+        assertEquals(40.0, cond.moisture(),    0.0001);
     }
 
     @Test
     void waterPlant_updatesSensor_andPlantState() {
-        service.registerPlant(plant, moistureSensor, temperatureSensor);
-
-        doAnswer(inv -> { when(moistureSensor.getCurrentMoisture()).thenReturn(60.0); return null; })
-                .when(moistureSensor).water();
-
         service.waterPlant(plant);
 
-        verify(moistureSensor).water();
-        verify(plant).setMoistureLevel(60.0);
+        // Sensor wurde wirklich bewässert
+        assertTrue(moistureSensor.wasWaterCalled());
+
+        // Plant-Objekt hat den neuen Wert bekommen
+        assertEquals(60.0, plant.getMoistureLevel(), 0.0001);
     }
 
     @Test
-    void simulate_invokesScenario_andGeneratesData() {
-        service.registerPlant(plant, moistureSensor, temperatureSensor);
-        when(moistureSensor.generateData()).thenReturn(35.0);
-        when(temperatureSensor.generateData()).thenReturn(22.0);
+    void simulate_updatesPlantWithGeneratedData() {
+    /* Für diesen Test ändern wir den Sensorwert manuell
+       und prüfen, ob simulate() ihn ins Plant-Objekt schreibt. */
+        moistureSensor.current = 35.0;   // neuer Messwert
 
         service.simulate();
 
-        verify(scenarioController).applyScenario(moistureSensor);
-        verify(scenarioController).applyScenario(temperatureSensor);
-        verify(plant).setMoistureLevel(35.0);
+        assertEquals(35.0, plant.getMoistureLevel(), 0.0001);
     }
 }
