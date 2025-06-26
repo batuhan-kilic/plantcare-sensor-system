@@ -1,52 +1,109 @@
 package de.hhn.it.devtools.components.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.*;
-
 import java.util.List;
 
 /**
- * Demo application for simulating and displaying plant conditions using
- * PlantCareService, DemoControlFacade and PlantConditionEvaluator.
+ * Demo application for simulating and displaying plant conditions using the
+ * integrated environment and plant care services.
  */
 public class DemoPlantCareUsage {
 
   public static void main(String[] args) {
-    // Create services
-    ScenarioController scenarioController = new ScenarioController();
-    PlantCareService plantCareService = new PlantCareServiceImpl(scenarioController);
+    // --- SETUP ---
+    // 1. Create the environment controller. This manages the global state.
     DemoControlFacade demoControl = new DemoPlantCareUsageImpl();
+
+    // 2. Create the plant care service and inject the environment controller.
+    // This links the plants to the global environment.
+    PlantCareService plantCareService = new PlantCareServiceImpl((ScenarioController) demoControl);
+
+    // 3. Create a PlantConditionEvaluator instance (not used in the main scenarios but available).
     PlantConditionEvaluator evaluator = new PlantConditionEvaluator();
 
-    // Define care instructions
-    PlantCareInstruction tulipCare = new PlantCareInstruction(30, 2);
-    PlantCareInstruction cactusCare = new PlantCareInstruction(10, 14);
+    // 4. Define plant species and care instructions
+    PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
+    PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
+    PlantSpecies tulip = new PlantSpecies("Tulpe", tulipCare, 15.0, 25.0, 60.0);
+    PlantSpecies cactus = new PlantSpecies("Kaktus", cactusCare, 20.0, 35.0, 30.0);
 
-    // Create plant species using doubles for temperature and moisture
-    PlantSpecies tulip = new PlantSpecies("Tulpe", tulipCare, 18.0, 25.0, 60.0);
-    PlantSpecies cactus = new PlantSpecies("Kaktus", cactusCare, 20.0, 35.0, 40.0);
-
-    // Create plant instances
+    // 5. Create plant instances
     Plant tulip1 = new Plant("Tulpe 1", tulip, "Fensterbank");
     Plant cactus1 = new Plant("Kaktus 1", cactus, "Regal");
 
-    // Register plants with sensors
+    // 6. Register plants with the service (they get their own sensors)
     plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
     plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
+    List<Plant> allPlants = List.of(tulip1, cactus1);
 
-    // Simulate passage of time (e.g. 6 hours)
-    demoControl.skipHours(6);
+    // --- START ---
+    System.out.println("--- STARTZUSTAND ---");
+    printEnvironmentStatus(demoControl);
+    // Sync plant sensors with the initial environment state
     plantCareService.simulate();
+    printAllPlantStatus(allPlants, plantCareService);
 
-    // Output sensor data and recommendations
-    System.out.println("=== Zeitsprung: " + demoControl.getCurrentHour() + " Uhr ===");
-    System.out.printf("Temperatur: %.1f °C%n", demoControl.getCurrentTemperature());
-    System.out.printf("Feuchtigkeit: %.1f %% %n", demoControl.getCurrentMoisture());
 
-    for (Plant plant : List.of(tulip1, cactus1)) {
-      System.out.println("\n==== " + plant.getName() + " ====");
-      PlantCondition current = plantCareService.getCurrentCondition(plant);
+    // --- SCENARIO 1: A VERY SUNNY DAY ---
+    System.out.println("\n\n--- SZENARIO 1: Ein sonniger Tag ---");
+    demoControl.setWeather(Weather.SUN);
+    System.out.println("--> Wetter auf SONNE gesetzt. Simuliere 5 Stunden.");
+    demoControl.skipHours(5);
+    printEnvironmentStatus(demoControl);
+    // Sync plant sensors with the new environment state
+    plantCareService.simulate();
+    printAllPlantStatus(allPlants, plantCareService);
 
-      // Create ideal condition from species
+
+    // --- SCENARIO 2: WATERING ---
+    System.out.println("\n\n--- SZENARIO 2: Die Pflanzen werden gegossen ---");
+    demoControl.water();
+    printEnvironmentStatus(demoControl);
+    // Sync plant sensors with the new environment state
+    plantCareService.simulate();
+    printAllPlantStatus(allPlants, plantCareService);
+
+
+    // --- SCENARIO 3: COLD SNAP ---
+    System.out.println("\n\n--- SZENARIO 3: Ein Kälteeinbruch mit Schnee ---");
+    demoControl.setWeather(Weather.SNOW);
+    System.out.println("--> Wetter auf SCHNEE gesetzt. Simuliere 8 Stunden.");
+    demoControl.skipHours(8);
+    printEnvironmentStatus(demoControl);
+    // Sync plant sensors with the new environment state
+    plantCareService.simulate();
+    printAllPlantStatus(allPlants, plantCareService);
+
+
+    // --- SCENARIO 4: RESET ---
+    System.out.println("\n\n--- SZENARIO 4: Simulation zurücksetzen ---");
+    demoControl.reset();
+    printEnvironmentStatus(demoControl);
+    // Sync plant sensors with the reset environment state
+    plantCareService.simulate();
+    printAllPlantStatus(allPlants, plantCareService);
+  }
+
+  /**
+   * Helper method to print the global environment status.
+   * @param control The DemoControlFacade instance to query for data.
+   */
+  public static void printEnvironmentStatus(DemoControlFacade control) {
+    System.out.printf(">>> Umgebungs-Status (Stunde %02d | Wetter: %s): Temp: %.1f°C | Feucht.: %.1f%%%n",
+        control.getCurrentHour(), control.getCurrentWeather(),
+        control.getCurrentTemperature(), control.getCurrentMoisture());
+  }
+
+  /**
+   * Helper method to print the status of all individual plants.
+   * @param plants The list of plants to check.
+   * @param service The service to get their conditions from.
+   */
+  public static void printAllPlantStatus(List<Plant> plants, PlantCareService service) {
+    for (Plant plant : plants) {
+      System.out.println("\n  ==== " + plant.getName() + " am Standort " + plant.getLocation() + " ====");
+      PlantCondition current = service.getCurrentCondition(plant);
+
       PlantSpecies species = plant.getSpecies();
       IdealCondition ideal = new IdealCondition(
           species.getMaxIdealTemperature(),
@@ -54,27 +111,15 @@ public class DemoPlantCareUsage {
           species.getIdealMoisture()
       );
 
-      // Display condition and evaluation
-      System.out.println("Aktueller Zustand: " + current);
-      System.out.println("Ist gesund? " + (plantCareService.isHealthy(current, ideal) ? "Ja" : "Nein"));
+      System.out.println("  Aktueller Zustand: " + current);
+      System.out.println("  Ist gesund? " + (service.isHealthy(current, ideal) ? "Ja" : "Nein"));
 
-      // Show warnings
-      List<String> warnings = plantCareService.getWarnings(current, ideal);
+      List<String> warnings = service.getWarnings(current, ideal);
       if (!warnings.isEmpty()) {
-        System.out.println("Warnungen:");
-        warnings.forEach(w -> System.out.println("  - " + w));
+        System.out.println("  Warnungen:");
+        warnings.forEach(w -> System.out.println("    - " + w));
       }
-
-      // Show care tips
-      List<String> tips = plantCareService.getCareTips(plant);
-      if (!tips.isEmpty()) {
-        System.out.println("Pflegehinweise:");
-        tips.forEach(t -> System.out.println("  - " + t));
-      }
-
-      // Extra: structured moisture level evaluation (GREEN, YELLOW, RED)
-      PlantConditionEvaluator.ConditionLevel level = evaluator.evaluateMoistureLevel(plant);
-      System.out.println("Zustand der Feuchtigkeit: " + level);
     }
+    System.out.println("======================================================");
   }
 }

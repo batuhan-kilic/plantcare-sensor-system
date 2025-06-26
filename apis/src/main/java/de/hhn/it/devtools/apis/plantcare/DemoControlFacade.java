@@ -19,6 +19,10 @@ public interface DemoControlFacade {
    */
   void reset();
 
+  void setWeather(Weather weather);
+
+  void water();
+
   /**
    * Returns the current hour of the simulation.
    *
