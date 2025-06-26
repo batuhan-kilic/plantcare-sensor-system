@@ -1,42 +1,53 @@
 plugins {
-    id("java-library")
-    id("checkstyle")
-    id("jacoco")
-    id("pmd")
+    id 'java-library'
+    id 'checkstyle'
+    id 'jacoco'
+    id 'pmd'
 }
 
-group = "de.hhn.it.devtools.components"
-version = "1.0"
+group = 'de.hhn.it.devtools.components'
+version = '1.0'
 
+/* -------------------------------------------------
+   Repositories – woher Gradle die Artefakte bezieht
+   ------------------------------------------------- */
+repositories {
+    mavenCentral()
+}
 
 dependencies {
-    implementation project(":apis")
-    // see also the dependencies in build.gradle (root)
+    // Projekt-Modul
+    implementation project(':apis')
+
+    /* -----------------------------
+       Test-Bibliotheken hinzufügen
+       ----------------------------- */
+    // JUnit 5 (Plattform + Jupiter API & Engine)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+
+    // Mockito
+    testImplementation 'org.mockito:mockito-core:5.7.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.7.0'
 }
 
 test {
-    useJUnitPlatform()
+    useJUnitPlatform()   // aktiviert JUnit 5
 }
 
 pmd {
     ignoreFailures = true
-    sourceSets = [ project.sourceSets.main ]
-    ruleSetFiles = rootProject.files("etc/pmd-devtools-ruleset.xml")
-    ruleSets = []
+    sourceSets      = [project.sourceSets.main]
+    ruleSetFiles    = rootProject.files('etc/pmd-devtools-ruleset.xml')
+    ruleSets        = []
 }
 
-
 checkstyle {
-    toolVersion = '10.14.2'
-    //    Configuration now lies by default under config/checkstyle/checkstyle.xml, the config files for the different
-    // versions can be found under
-    // https://github.com/checkstyle/checkstyle/blob/master/src/main/resources/google_checks.xml
-    showViolations = false
+    toolVersion          = '10.14.2'
+    showViolations       = false
     checkstyleTest.enabled = false
 }
 
-
-task myJavadocs(type: Javadoc) {
-    source = sourceSets.main.allJava
-    failOnError = false
+tasks.register('myJavadocs', Javadoc) {
+    source       = sourceSets.main.allJava
+    failOnError  = false
 }
