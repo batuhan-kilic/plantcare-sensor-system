@@ -39,4 +39,11 @@ public interface DemoControlFacade {
    * @return moisture level in percent
    */
   double getCurrentMoisture();
+
+  /**
+   * Gets the current weather condition.
+   *
+   * @return The current Weather enum value.
+   */
+  Weather getCurrentWeather();
 }

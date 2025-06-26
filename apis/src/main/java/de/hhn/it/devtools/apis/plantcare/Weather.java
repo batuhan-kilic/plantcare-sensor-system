@@ -1,4 +1,4 @@
-package de.hhn.it.devtools.components.plantcare;
+package de.hhn.it.devtools.apis.plantcare;
 
 /**
  * Enumeration representing different weather conditions for the simulation.
