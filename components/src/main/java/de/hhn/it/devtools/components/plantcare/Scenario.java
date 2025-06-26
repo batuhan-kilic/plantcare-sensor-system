@@ -81,5 +81,6 @@ public enum Scenario {
   }
 
   public void apply(TemperatureSensor sensor) {
+
   }
 }
