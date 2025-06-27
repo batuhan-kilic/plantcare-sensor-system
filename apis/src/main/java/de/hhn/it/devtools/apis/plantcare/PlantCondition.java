@@ -1,16 +1,20 @@
 package de.hhn.it.devtools.apis.plantcare;
 
 /**
- * Repräsentiert den aktuellen Zustand der Pflanzer, basierend auf simulierten Sensordaten.
+ * Represents the current condition of a plant based on simulated sensor data.
  *
- * @param Temperature die aktuelle Temperatur in Grad Celsius
- * @param moisture der aktuelle Feuchtigkeitswert in Prozent
- * @param light der aktuelle Lichtwert in Prozent
+ * @param temperature the current temperature in degrees Celsius
+ * @param moisture    the current moisture level as a percentage
  */
+public record PlantCondition(double temperature, double moisture) {
 
-public record PlantCondition(double Temperature, double moisture, double light) {
+  /**
+   * Returns a string representation of the plant condition.
+   *
+   * @return a formatted string showing temperature and moisture level
+   */
   @Override
   public String toString() {
-    return String.format("%.1fC | %.1f%% | %.1f%%", Temperature, moisture, light);
+    return String.format("%.1fC | %.1f%%", temperature, moisture);
   }
 }
