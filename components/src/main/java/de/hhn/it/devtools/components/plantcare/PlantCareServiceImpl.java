@@ -224,6 +224,10 @@ public class PlantCareServiceImpl implements PlantCareService {
     return managedPlant;
   }
 
+  public Set<Plant> getPlants() {
+    return managedPlants.keySet();
+  }
+
   /**
    * Parses the ideal condition based on the species of the plant.
    *
