@@ -31,20 +31,39 @@ public class ControlInterface {
     Label title = new Label("Control Panel");
     title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
-    ComboBox<String> daySlider = new ComboBox<>();
-    daySlider.getItems().addAll("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag");
-    daySlider.setValue("Montag");
-    daySlider.setOnAction(e -> {
-      demoControlFacade.setDay(daySlider.getValue());
+    Slider daySlider = new Slider(0, 6, 0);
+    daySlider.setMajorTickUnit(1);
+    daySlider.setMinorTickCount(0);
+    daySlider.setSnapToTicks(true);
+    daySlider.setShowTickMarks(true);
+    daySlider.setShowTickLabels(true);
+    Label[] dayLabelsArr = {
+      new Label("Montag"), new Label("Dienstag"), new Label("Mittwoch"),
+      new Label("Donnerstag"), new Label("Freitag"), new Label("Samstag"), new Label("Sonntag")
+    };
+    javafx.scene.layout.HBox dayLabels = new javafx.scene.layout.HBox(10, dayLabelsArr);
+    VBox dayBox = new VBox(5, new Label("Wochentag:"), daySlider, dayLabels);
+    daySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+      String[] days = {"Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"};
+      demoControlFacade.setDay(days[newVal.intValue()]);
       plantCareService.simulate();
       mainView.showPlantOverview();
     });
 
-    ComboBox<String> timeOfDaySlider = new ComboBox<>();
-    timeOfDaySlider.getItems().addAll("Morgens", "Mittags", "Abends");
-    timeOfDaySlider.setValue("Morgens");
-    timeOfDaySlider.setOnAction(e -> {
-      demoControlFacade.setTimeOfDay(timeOfDaySlider.getValue());
+    Slider timeOfDaySlider = new Slider(0, 2, 0);
+    timeOfDaySlider.setMajorTickUnit(1);
+    timeOfDaySlider.setMinorTickCount(0);
+    timeOfDaySlider.setSnapToTicks(true);
+    timeOfDaySlider.setShowTickMarks(true);
+    timeOfDaySlider.setShowTickLabels(true);
+    Label[] timeLabelsArr = {
+      new Label("Morgens"), new Label("Mittags"), new Label("Abends")
+    };
+    javafx.scene.layout.HBox timeLabels = new javafx.scene.layout.HBox(10, timeLabelsArr);
+    VBox timeBox = new VBox(5, new Label("Tageszeit:"), timeOfDaySlider, timeLabels);
+    timeOfDaySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+      String[] times = {"Morgens", "Mittags", "Abends"};
+      demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
       plantCareService.simulate();
       mainView.showPlantOverview();
     });
@@ -87,7 +106,7 @@ public class ControlInterface {
       mainView.showPlantOverview();
     });
 
-    root.getChildren().addAll(title, daySlider, timeOfDaySlider, weatherBox, waterButton, resetButton);
+    root.getChildren().addAll(title, dayBox, timeBox, weatherBox, waterButton, resetButton);
   }
 
   public VBox getView() {
