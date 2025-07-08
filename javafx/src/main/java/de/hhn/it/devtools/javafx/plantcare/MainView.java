@@ -6,6 +6,11 @@ import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
+/**
+ * Main view that manages the primary UI layout for the Smart Plant Care System.
+ * Contains the plant overview screen, add plant screen, and plant detail screen.
+ * Also manages the control panel displayed on the right side.
+ */
 public class MainView {
 
   private final BorderPane root;
@@ -15,6 +20,11 @@ public class MainView {
   private final DemoControlFacade demoControlFacade;
   private final PlantCareService plantCareService;
 
+  /**
+   * Main view that manages the primary UI layout for the Smart Plant Care System.
+   * Contains the plant overview screen, add plant screen, and plant detail screen.
+   * Also manages the control panel displayed on the right side.
+   */
   public MainView(Stage primaryStage, DemoControlFacade demoControlFacade, PlantCareService plantCareService) {
     this.primaryStage = primaryStage;
     this.demoControlFacade = demoControlFacade;
@@ -33,18 +43,29 @@ public class MainView {
     primaryStage.show();
   }
 
+  /**
+   * Shows the plant overview screen in the center area.
+   */
   public void showPlantOverview() {
     PlantOverviewScreen overview = new PlantOverviewScreen(plantCareService, this);
     root.setCenter(overview.getView());
     controlInterface.refreshPlants();
   }
 
+  /**
+   * Shows the form for adding a new plant in the center area.
+   */
   public void showAddPlantForm() {
     AddPlantScreen addPlantScreen = new AddPlantScreen(plantCareService, this);
     root.setCenter(addPlantScreen.getView());
     controlInterface.refreshPlants();
   }
 
+  /**
+   * Shows detailed information for a specific plant in the center area.
+   *
+   * @param plantName the name of the plant to show details for
+   */
   public void showPlantDetail(String plantName) {
     PlantDetailScreen detailScreen = new PlantDetailScreen(plantCareService, plantName, this);
     root.setCenter(detailScreen.getView());

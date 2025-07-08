@@ -14,6 +14,11 @@ import javafx.stage.FileChooser;
 import java.io.File;
 import java.util.List;
 
+/**
+ * UI screen for adding a new plant to the system.
+ * Provides input fields for plant name, location, species selection,
+ * optional image upload, and customizable care parameters.
+ */
 public class AddPlantScreen {
 
   private final VBox root = new VBox(15);
@@ -22,6 +27,12 @@ public class AddPlantScreen {
 
   private File selectedImageFile = null;
 
+  /**
+   * Constructs the AddPlantScreen UI with all necessary input controls.
+   *
+   * @param plantCareService service to manage plant data and registration
+   * @param mainView reference to main UI for navigation callbacks
+   */
   public AddPlantScreen(PlantCareService plantCareService, MainView mainView) {
     this.plantCareService = plantCareService;
     this.mainView = mainView;
@@ -143,6 +154,11 @@ public class AddPlantScreen {
     );
   }
 
+  /**
+   * Creates a list of predefined plant species with their care instructions.
+   *
+   * @return list of predefined PlantSpecies
+   */
   private List<PlantSpecies> createPredefinedSpecies() {
     PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
     PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
@@ -165,11 +181,21 @@ public class AddPlantScreen {
     return List.of(tulip, cactus, aloeVera, lotus, lavender, fern, orchid, custom);
   }
 
+  /**
+   * Shows a warning alert dialog with the specified message.
+   *
+   * @param msg the message to display in the alert
+   */
   private void showAlert(String msg) {
     Alert alert = new Alert(Alert.AlertType.WARNING, msg, ButtonType.OK);
     alert.showAndWait();
   }
 
+  /**
+   * Returns the root VBox containing the UI elements for this screen.
+   *
+   * @return the root VBox
+   */
   public VBox getView() {
     return root;
   }
