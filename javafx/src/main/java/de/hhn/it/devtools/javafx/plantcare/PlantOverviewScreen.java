@@ -2,12 +2,15 @@ package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
+import java.io.File;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -21,6 +24,8 @@ public class PlantOverviewScreen {
   private final VBox root;
   private final PlantCareService plantCareService;
   private final MainView mainView;
+
+  TilePane plantGrid;
 
   public PlantOverviewScreen(PlantCareService plantCareService, MainView mainView) {
     this.plantCareService = plantCareService;
@@ -40,7 +45,7 @@ public class PlantOverviewScreen {
     header.setAlignment(Pos.CENTER_LEFT);
     root.getChildren().add(header);
 
-    TilePane plantGrid = new TilePane();
+    plantGrid = new TilePane();
     plantGrid.setHgap(20);
     plantGrid.setVgap(20);
     plantGrid.setPadding(new Insets(10));
@@ -77,17 +82,46 @@ public class PlantOverviewScreen {
             """);
 
     // Placeholder for images
-    Region placeholder = new Region();
-    placeholder.setPrefSize(200, 140);
-    placeholder.setStyle("""
-            -fx-background-color: #eee;
-            -fx-border-color: #ccc;
-            -fx-border-radius: 4;
-            -fx-background-radius: 4;
-            """);
-    card.getChildren().add(placeholder);
+//    Region placeholder = new Region();
+//    placeholder.setPrefSize(200, 200);
+//    placeholder.setStyle("""
+//            -fx-background-color: #eee;
+//            -fx-border-color: #ccc;
+//            -fx-border-radius: 4;
+//            -fx-background-radius: 4;
+//            """);
+//    card.getChildren().add(placeholder);
 
-    // Name, Species and Location
+    String uri = p.getImagePath();   // z.B. "file:/Users/.../picture.png"
+    ImageView iv = null;
+
+    if (uri != null && !uri.isBlank()) {
+      Image img = new Image(uri, 200, 200, false, true);
+      if (!img.isError()) {
+        iv = new ImageView(img);
+        iv.setFitWidth(200);
+        iv.setFitHeight(200);
+        iv.setPreserveRatio(false);
+        iv.setSmooth(true);
+      } else {
+        System.err.println("Fehler beim Laden: " + img.getException());
+      }
+    }
+
+    if (iv != null) {
+      card.getChildren().add(iv);
+    } else {
+      Region placeholder = new Region();
+      placeholder.setPrefSize(200, 200);
+      placeholder.setStyle("""
+      -fx-background-color: #eee;
+      -fx-border-color: #ccc;
+      -fx-border-radius: 4;
+      -fx-background-radius: 4;
+      """);
+      card.getChildren().add(placeholder);
+    }
+
     Label nameLabel    = new Label(p.getName());
     nameLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
     Label speciesLabel = new Label(p.getSpecies().getName());
@@ -96,7 +130,7 @@ public class PlantOverviewScreen {
     locLabel.setStyle("-fx-text-fill: #666;");
     card.getChildren().addAll(nameLabel, speciesLabel, locLabel);
 
-    double moisture = p.getMoistureLevel();  // 0–100
+    double moisture = p.getMoistureLevel();
     ProgressBar bar = new ProgressBar(moisture / 100.0);
     bar.setPrefWidth(200);
     Label barLabel = new Label("Feuchtigkeit: " + String.format("%.0f%%", moisture));

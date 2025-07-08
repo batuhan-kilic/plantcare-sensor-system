@@ -28,6 +28,9 @@ public class PlantCareApp extends Application {
       plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
       plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
 
+      tulip1.setImagePath("plantcare/tulip.png");
+      cactus1.setImagePath("plantcare/cactus.png");
+
     new MainView(primaryStage, demoControl, plantCareService);
   }
 
