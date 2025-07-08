@@ -14,6 +14,8 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
   private double environmentMoisture;
   private int simulatedHour;
   private Weather currentWeather;
+  private String currentDay;
+  private String currentTimeOfDay;
 
   /**
    * Creates a new instance of the environment controller.
@@ -103,5 +105,15 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
 
   @Override public double getCurrentMoisture() {
     return Math.round(environmentMoisture * 10.0) / 10.0;
+  }
+
+  @Override
+  public void setDay(String day) {
+    this.currentDay = day;
+  }
+
+  @Override
+  public void setTimeOfDay(String timeOfDay) {
+    this.currentTimeOfDay = timeOfDay;
   }
 }

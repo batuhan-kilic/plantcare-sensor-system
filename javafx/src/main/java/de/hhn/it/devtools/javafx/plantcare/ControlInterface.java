@@ -30,17 +30,28 @@ public class ControlInterface {
     Label title = new Label("Control Panel");
     title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
+    ComboBox<String> daySlider = new ComboBox<>();
+    daySlider.getItems().addAll("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag");
+    daySlider.setValue("Montag");
+    daySlider.setOnAction(e -> {
+      demoControlFacade.setDay(daySlider.getValue());
+      plantCareService.simulate();
+      mainView.showPlantOverview();
+    });
+
+    ComboBox<String> timeOfDaySlider = new ComboBox<>();
+    timeOfDaySlider.getItems().addAll("Morgens", "Mittags", "Abends");
+    timeOfDaySlider.setValue("Morgens");
+    timeOfDaySlider.setOnAction(e -> {
+      demoControlFacade.setTimeOfDay(timeOfDaySlider.getValue());
+      plantCareService.simulate();
+      mainView.showPlantOverview();
+    });
+
     ComboBox<Weather> weatherBox = new ComboBox<>();
     weatherBox.getItems().addAll(Arrays.asList(Weather.values()));
     weatherBox.setValue(demoControlFacade.getCurrentWeather());
     weatherBox.setOnAction(e -> demoControlFacade.setWeather(weatherBox.getValue()));
-
-    Button skipButton = new Button("Skip 1 Hour");
-    skipButton.setOnAction(e -> {
-      demoControlFacade.skipHours(1);
-      plantCareService.simulate();
-      mainView.showPlantOverview();
-    });
 
     Button waterButton = new Button("Water All Plants");
     waterButton.setOnAction(e -> {
@@ -56,7 +67,7 @@ public class ControlInterface {
       mainView.showPlantOverview();
     });
 
-    root.getChildren().addAll(title, weatherBox, skipButton, waterButton, resetButton);
+    root.getChildren().addAll(title, daySlider, timeOfDaySlider, weatherBox, waterButton, resetButton);
   }
 
   public VBox getView() {
