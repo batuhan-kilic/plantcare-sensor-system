@@ -12,6 +12,7 @@ import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 
 import java.io.File;
+import java.util.List;
 
 public class AddPlantScreen {
 
@@ -28,12 +29,19 @@ public class AddPlantScreen {
     root.setPadding(new Insets(20));
     root.setAlignment(Pos.TOP_CENTER);
 
+    // Eingabefelder für Name und Location
     TextField nameField = new TextField();
     nameField.setPromptText("Plant name");
 
     TextField locationField = new TextField();
     locationField.setPromptText("Location");
 
+    // ComboBox für predefined PlantSpecies
+    ComboBox<PlantSpecies> speciesComboBox = new ComboBox<>();
+    speciesComboBox.getItems().addAll(createPredefinedSpecies());
+    speciesComboBox.setPromptText("Select Plant Species");
+
+    // Bild-Upload
     ImageView imageView = new ImageView();
     imageView.setFitWidth(100);
     imageView.setFitHeight(100);
@@ -52,6 +60,7 @@ public class AddPlantScreen {
       }
     });
 
+    // Individuelle Werte Felder (optional)
     TextField minTempField = new TextField();
     minTempField.setPromptText("Min Temperature");
 
@@ -67,26 +76,35 @@ public class AddPlantScreen {
     TextArea careInstructions = new TextArea();
     careInstructions.setPromptText("Custom Care Instructions");
 
+    // Buttons
     Button saveButton = new Button("+ ADD PLANT");
     saveButton.setOnAction(e -> {
       String name = nameField.getText();
       String location = locationField.getText();
+      PlantSpecies species = speciesComboBox.getValue();
+
+      if (name.isBlank() || location.isBlank() || species == null) {
+        showAlert("Please fill in all required fields and select a species.");
+        return;
+      }
 
       try {
-        double minTemp = Double.parseDouble(minTempField.getText());
-        double maxTemp = Double.parseDouble(maxTempField.getText());
-        double idealMoisture = Double.parseDouble(idealMoistureField.getText());
-        int wateringInterval = Integer.parseInt(wateringIntervalField.getText());
+        // Falls individuelle Werte angegeben sind, ansonsten Werte aus Species verwenden
+        double minTemp = minTempField.getText().isBlank() ? species.getMinIdealTemperature() :
+            Double.parseDouble(minTempField.getText());
+        double maxTemp = maxTempField.getText().isBlank() ? species.getMaxIdealTemperature() :
+            Double.parseDouble(maxTempField.getText());
+        double idealMoisture = idealMoistureField.getText().isBlank() ? species.getIdealMoisture() :
+            Double.parseDouble(idealMoistureField.getText());
+        int wateringInterval = wateringIntervalField.getText().isBlank() ?
+            species.getCareInstruction().getWateringIntervalDays() :
+            Integer.parseInt(wateringIntervalField.getText());
         String instructions = careInstructions.getText();
 
-        if (name.isBlank() || location.isBlank()) {
-          showAlert("Please fill in name and location.");
-          return;
-        }
-
         PlantCareInstruction instruction = new PlantCareInstruction(idealMoisture, wateringInterval);
-        PlantSpecies species = new PlantSpecies("Custom", instruction, minTemp, maxTemp, 0);
-        Plant plant = new Plant(name, species, location);
+        PlantSpecies customSpecies = new PlantSpecies(species.getName(), instruction, minTemp, maxTemp, idealMoisture);
+
+        Plant plant = new Plant(name, customSpecies, location);
 
         if (selectedImageFile != null) {
           plant.setImagePath(selectedImageFile.toURI().toString());
@@ -104,6 +122,7 @@ public class AddPlantScreen {
     Button cancelButton = new Button("Cancel");
     cancelButton.setOnAction(e -> mainView.showPlantOverview());
 
+    // Layout-Gruppierungen
     HBox tempBox = new HBox(10, minTempField, maxTempField);
     tempBox.setAlignment(Pos.CENTER);
 
@@ -113,6 +132,7 @@ public class AddPlantScreen {
     root.getChildren().addAll(
         nameField,
         locationField,
+        speciesComboBox,
         imageBox,
         tempBox,
         idealMoistureField,
@@ -121,6 +141,26 @@ public class AddPlantScreen {
         saveButton,
         cancelButton
     );
+  }
+
+  private List<PlantSpecies> createPredefinedSpecies() {
+    PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
+    PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
+    PlantCareInstruction aloeCare = new PlantCareInstruction(0.2, 7);
+    PlantCareInstruction lotusCare = new PlantCareInstruction(0.3, 5);
+    PlantCareInstruction lavenderCare = new PlantCareInstruction(0.4, 4);
+    PlantCareInstruction fernCare = new PlantCareInstruction(0.4, 7);
+    PlantCareInstruction orchidCare = new PlantCareInstruction(0.3, 5);
+
+    PlantSpecies tulip = new PlantSpecies("Tulip", tulipCare, 15.0, 25.0, 60.0);
+    PlantSpecies cactus = new PlantSpecies("Cactus", cactusCare, 20.0, 35.0, 30.0);
+    PlantSpecies aloeVera = new PlantSpecies("Aloe Vera", aloeCare, 18.0, 28.0, 40.0);
+    PlantSpecies lotus = new PlantSpecies("Lotus", lotusCare, 16.0, 26.0, 70.0);
+    PlantSpecies lavender = new PlantSpecies("Lavender", lavenderCare, 14.0, 24.0, 50.0);
+    PlantSpecies fern = new PlantSpecies("Fern", fernCare, 18.0, 22.0, 70.0);
+    PlantSpecies orchid = new PlantSpecies("Orchid", orchidCare, 16.0, 28.0, 65.0);
+
+    return List.of(tulip, cactus, aloeVera, lotus, lavender, fern, orchid);
   }
 
   private void showAlert(String msg) {
