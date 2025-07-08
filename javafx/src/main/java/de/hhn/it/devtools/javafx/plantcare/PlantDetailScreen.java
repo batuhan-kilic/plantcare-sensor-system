@@ -104,7 +104,7 @@ public class PlantDetailScreen {
         Label careTitle = new Label("Care instructions for " + sp.getName() + " in " + plant.getLocation());
         careTitle.setFont(Font.font("System", FontWeight.BOLD, 14));
         TextArea careText = new TextArea(
-                String.join("\n\n", service.getCareTips(plant))
+                String.join("\n\n", service.getCustomCareInstructions(plant))
         );
         careText.setWrapText(true);
         careText.setEditable(false);
@@ -164,7 +164,7 @@ public class PlantDetailScreen {
         ButtonType okBtn = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(okBtn, ButtonType.CANCEL);
         TextArea editor = new TextArea(
-                String.join("\n\n", service.getCareTips(plant))
+                String.join("\n\n", service.getCustomCareInstructions(plant))
         );
         editor.setWrapText(true);
         editor.setPrefRowCount(10);

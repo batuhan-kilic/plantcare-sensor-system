@@ -31,6 +31,9 @@ public class PlantCareApp extends Application {
       tulip1.setImagePath("plantcare/tulip.png");
       cactus1.setImagePath("plantcare/cactus.png");
 
+      tulip1.setCustomInstructions("No Special Instructions.");
+      cactus1.setCustomInstructions("Don't take the Cactus outside! It's very sensitive to water.");
+
     new MainView(primaryStage, demoControl, plantCareService);
   }
 

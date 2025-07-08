@@ -99,4 +99,11 @@ public interface PlantCareService {
    * General update/tick method for service.
    */
   void update();
+
+  /**
+   * Returns custom care instructions inputted by the user.
+   *
+   * @return custom care instructions.
+   */
+  String getCustomCareInstructions(Plant plant);
 }

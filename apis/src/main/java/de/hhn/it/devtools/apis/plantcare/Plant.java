@@ -88,6 +88,10 @@ public class Plant {
     this.customInstructions = instructions;
   }
 
+  public String getCustomInstructions() {
+    return customInstructions;
+  }
+
   public String getImagePath() {
     return imagePath;
   }

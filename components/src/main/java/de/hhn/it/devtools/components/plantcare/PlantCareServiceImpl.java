@@ -78,7 +78,7 @@ public class PlantCareServiceImpl implements PlantCareService {
 
   @Override
   public List<String> getCareTips(Plant plant) {
-    ManagedPlant mp = getManagedPlantOrThrow(plant);
+    ManagedPlant managedPlant = getManagedPlantOrThrow(plant);
     PlantCondition current = getCurrentCondition(plant);
     IdealCondition ideal = parseIdealCondition(plant.getSpecies());
     List<String> warnings = getWarnings(current, ideal);
@@ -103,25 +103,21 @@ public class PlantCareServiceImpl implements PlantCareService {
       }
     }
 
-    // custom instructions override
-    if (mp.customInstructions != null && !mp.customInstructions.isBlank()) {
-      tips.clear();
-      tips.add(mp.customInstructions);
-    } else {
-      // watering interval check
-      long interval = plant.getSpecies().getCareInstruction().getWateringIntervalDays();
-      long daysSince = ChronoUnit.DAYS.between(mp.lastWatered, LocalDateTime.now());
-      if (daysSince >= interval) {
-        tips.add(String.format(
-                "It's been %d days since last watering (recommended %d days). Consider checking moisture.",
-                daysSince, interval
-        ));
-      }
+    PlantCareInstruction instructions = plant.getSpecies().getCareInstruction();
+    long wateringInterval = instructions.getWateringIntervalDays();
+    long daysSinceLastWatering = ChronoUnit.DAYS.between(managedPlant.lastWatered, LocalDateTime.now());
+
+    if (daysSinceLastWatering >= wateringInterval) {
+      tips.add(String.format(
+          "It's been %d days since the last watering (recommended: %d days). Consider checking the moisture.",
+          daysSinceLastWatering, wateringInterval
+      ));
     }
 
     if (tips.isEmpty()) {
       tips.add("Everything is fine. No special care required.");
     }
+
     return tips;
   }
 
@@ -158,11 +154,22 @@ public class PlantCareServiceImpl implements PlantCareService {
   public void updateCareInstructions(Plant plant, String instructions) {
     ManagedPlant mp = getManagedPlantOrThrow(plant);
     mp.customInstructions = instructions;
+    plant.setCustomInstructions(mp.customInstructions);
   }
 
   @Override
   public Set<Plant> getAllPlants() {
     return Collections.unmodifiableSet(managedPlants.keySet());
+  }
+
+  /**
+   * Alias for getAllPlants() to support legacy UI code.
+   *
+   * @return a set of all plants
+   */
+  @Override
+  public Set<Plant> getPlants() {
+    return PlantCareService.super.getPlants();
   }
 
   @Override
@@ -186,5 +193,10 @@ public class PlantCareServiceImpl implements PlantCareService {
             sp.getMaxIdealTemperature(),
             sp.getIdealMoisture()
     );
+  }
+
+  @Override
+  public String getCustomCareInstructions(Plant plant) {
+    return plant.getCustomInstructions();
   }
 }
