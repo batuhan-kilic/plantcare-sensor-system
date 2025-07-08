@@ -4,66 +4,123 @@ import de.hhn.it.devtools.apis.plantcare.*;
 import de.hhn.it.devtools.components.plantcare.MoistureSensor;
 import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
+import javafx.stage.FileChooser;
 
-import java.util.List;
+import java.io.File;
 
 public class AddPlantScreen {
 
-  private final VBox root;
+  private final VBox root = new VBox(15);
   private final PlantCareService plantCareService;
   private final MainView mainView;
+
+  private File selectedImageFile = null;
 
   public AddPlantScreen(PlantCareService plantCareService, MainView mainView) {
     this.plantCareService = plantCareService;
     this.mainView = mainView;
 
-    root = new VBox(15);
     root.setPadding(new Insets(20));
-
-    Label title = new Label("Add New Plant");
-    title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+    root.setAlignment(Pos.TOP_CENTER);
 
     TextField nameField = new TextField();
-    nameField.setPromptText("Plant Name");
+    nameField.setPromptText("Plant name");
 
     TextField locationField = new TextField();
     locationField.setPromptText("Location");
 
-    ComboBox<PlantSpecies> speciesBox = new ComboBox<>();
-    speciesBox.getItems().addAll(createPredefinedSpecies());
+    ImageView imageView = new ImageView();
+    imageView.setFitWidth(100);
+    imageView.setFitHeight(100);
+    imageView.setPreserveRatio(true);
 
-    Button saveButton = new Button("Save Plant");
+    Button uploadButton = new Button("Upload");
+    uploadButton.setOnAction(e -> {
+      FileChooser fileChooser = new FileChooser();
+      fileChooser.getExtensionFilters().add(
+          new FileChooser.ExtensionFilter("Image files", "*.jpg", "*.jpeg", "*.png")
+      );
+      File file = fileChooser.showOpenDialog(null);
+      if (file != null) {
+        selectedImageFile = file;
+        imageView.setImage(new Image(file.toURI().toString()));
+      }
+    });
+
+    TextField minTempField = new TextField();
+    minTempField.setPromptText("Min Temperature");
+
+    TextField maxTempField = new TextField();
+    maxTempField.setPromptText("Max Temperature");
+
+    TextField idealMoistureField = new TextField();
+    idealMoistureField.setPromptText("Ideal Moisture");
+
+    TextField wateringIntervalField = new TextField();
+    wateringIntervalField.setPromptText("Watering Interval (days)");
+
+    TextArea careInstructions = new TextArea();
+    careInstructions.setPromptText("Custom Care Instructions");
+
+    Button saveButton = new Button("+ ADD PLANT");
     saveButton.setOnAction(e -> {
       String name = nameField.getText();
       String location = locationField.getText();
-      PlantSpecies species = speciesBox.getValue();
 
-      if (name.isBlank() || location.isBlank() || species == null) {
-        showAlert("Please fill all fields!");
-        return;
+      try {
+        double minTemp = Double.parseDouble(minTempField.getText());
+        double maxTemp = Double.parseDouble(maxTempField.getText());
+        double idealMoisture = Double.parseDouble(idealMoistureField.getText());
+        int wateringInterval = Integer.parseInt(wateringIntervalField.getText());
+        String instructions = careInstructions.getText();
+
+        if (name.isBlank() || location.isBlank()) {
+          showAlert("Please fill in name and location.");
+          return;
+        }
+
+        PlantCareInstruction instruction = new PlantCareInstruction(idealMoisture, wateringInterval);
+        PlantSpecies species = new PlantSpecies("Custom", instruction, minTemp, maxTemp, 0);
+        Plant plant = new Plant(name, species, location);
+
+        if (selectedImageFile != null) {
+          plant.setImagePath(selectedImageFile.toURI().toString());
+        }
+        plant.setCustomInstructions(instructions);
+
+        plantCareService.registerPlant(plant, new MoistureSensor(), new TemperatureSensor());
+        mainView.showPlantOverview();
+
+      } catch (NumberFormatException ex) {
+        showAlert("Temperature, moisture, and interval must be numeric.");
       }
-
-      Plant plant = new Plant(name, species, location);
-      plantCareService.registerPlant(plant, new MoistureSensor(), new TemperatureSensor());
-      mainView.showPlantOverview();
     });
 
     Button cancelButton = new Button("Cancel");
     cancelButton.setOnAction(e -> mainView.showPlantOverview());
 
-    root.getChildren().addAll(title, nameField, locationField, speciesBox, saveButton, cancelButton);
-  }
+    HBox tempBox = new HBox(10, minTempField, maxTempField);
+    tempBox.setAlignment(Pos.CENTER);
 
-  private List<PlantSpecies> createPredefinedSpecies() {
-    PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
-    PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
+    VBox imageBox = new VBox(5, uploadButton, imageView);
+    imageBox.setAlignment(Pos.CENTER);
 
-    PlantSpecies tulip = new PlantSpecies("Tulip", tulipCare, 15.0, 25.0, 60.0);
-    PlantSpecies cactus = new PlantSpecies("Cactus", cactusCare, 20.0, 35.0, 30.0);
-
-    return List.of(tulip, cactus);
+    root.getChildren().addAll(
+        nameField,
+        locationField,
+        imageBox,
+        tempBox,
+        idealMoistureField,
+        wateringIntervalField,
+        careInstructions,
+        saveButton,
+        cancelButton
+    );
   }
 
   private void showAlert(String msg) {
