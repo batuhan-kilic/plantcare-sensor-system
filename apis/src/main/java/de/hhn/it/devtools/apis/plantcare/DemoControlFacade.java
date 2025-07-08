@@ -71,4 +71,6 @@ public interface DemoControlFacade {
    * @param timeOfDay one of "Morgens", "Mittags", or "Abends"
    */
   void setTimeOfDay(String timeOfDay);
+
+  void registerPlant(String selectedPlant);
 }

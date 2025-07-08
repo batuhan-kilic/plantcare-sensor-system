@@ -110,6 +110,7 @@ public class ControlInterface {
     waterButton.setOnAction(e -> {
       String selectedPlant = plantSelector.getValue();
       if (selectedPlant != null) {
+        demoControlFacade.registerPlant(selectedPlant);
         demoControlFacade.waterSpecific(selectedPlant); // Assumes this method exists
         plantCareService.simulate();
         mainView.showPlantOverview();

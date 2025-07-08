@@ -106,7 +106,13 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
     return Math.round(environmentTemperature * 10.0) / 10.0;
   }
 
-  @Override public double getCurrentMoisture() {
+  @Override
+  public double getCurrentMoisture() {
+    // If plant-specific context available, look up by name instead
+    // For demo, just return average or last updated plant moisture if available
+    if (!plantMoistureLevels.isEmpty()) {
+      return Math.round(plantMoistureLevels.values().stream().mapToDouble(Double::doubleValue).average().orElse(environmentMoisture) * 10.0) / 10.0;
+    }
     return Math.round(environmentMoisture * 10.0) / 10.0;
   }
 
@@ -132,9 +138,10 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
 
   /**
    * Registers a plant with its initial moisture (from environment).
+   * Overwrites existing entries so new UI-added plants can replace initial ones.
    * @param name The plant's name.
    */
   public void registerPlant(String name) {
-    plantMoistureLevels.putIfAbsent(name, environmentMoisture);
+    plantMoistureLevels.put(name, environmentMoisture);
   }
 }
