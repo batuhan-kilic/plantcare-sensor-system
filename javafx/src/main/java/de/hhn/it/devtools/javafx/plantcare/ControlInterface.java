@@ -46,13 +46,13 @@ public class ControlInterface {
     daySlider.setShowTickMarks(true);
     daySlider.setShowTickLabels(true);
     Label[] dayLabelsArr = {
-      new Label("Montag"), new Label("Dienstag"), new Label("Mittwoch"),
-      new Label("Donnerstag"), new Label("Freitag"), new Label("Samstag"), new Label("Sonntag")
+      new Label("Monday"), new Label("Tuesday"), new Label("Wednesday"),
+      new Label("Thursday"), new Label("Friday"), new Label("Saturday"), new Label("Sunday")
     };
     javafx.scene.layout.HBox dayLabels = new javafx.scene.layout.HBox(10, dayLabelsArr);
     VBox dayBox = new VBox(5, new Label("Wochentag:"), daySlider, dayLabels);
     daySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
-      String[] days = {"Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"};
+      String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
       demoControlFacade.setDay(days[newVal.intValue()]);
       plantCareService.simulate();
       mainView.showPlantOverview();
@@ -65,12 +65,12 @@ public class ControlInterface {
     timeOfDaySlider.setShowTickMarks(true);
     timeOfDaySlider.setShowTickLabels(true);
     Label[] timeLabelsArr = {
-      new Label("Morgens"), new Label("                      Mittags"), new Label("                     Abends")
+      new Label("Morning      "), new Label("                    Evening"), new Label("                         Night")
     };
     javafx.scene.layout.HBox timeLabels = new javafx.scene.layout.HBox(10, timeLabelsArr);
     VBox timeBox = new VBox(5, new Label("Tageszeit:"), timeOfDaySlider, timeLabels);
     timeOfDaySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
-      String[] times = {"Morgens", "Mittags", "Abends"};
+      String[] times = {"Morning", "Evening", "Night"};
       demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
       plantCareService.simulate();
       mainView.showPlantOverview();
@@ -86,7 +86,7 @@ public class ControlInterface {
     Label[] weatherLabelsArr = {
       new Label("Cloud"), new Label(" Rain"),
       new Label("      Fog"), new Label("      Sun"),
-      new Label("    Wind"), new Label("     Snow")
+      new Label("        Wind"), new Label("      Snow")
     };
 
     javafx.scene.layout.HBox weatherLabels = new javafx.scene.layout.HBox(10, weatherLabelsArr);
