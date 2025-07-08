@@ -28,6 +28,8 @@ public class ControlInterface {
   private final PlantCareService plantCareService;
   private final MainView mainView;
 
+  private final ComboBox<Plant> plantSelector;
+
   public ControlInterface(DemoControlFacade demoControlFacade, PlantCareService plantCareService, MainView mainView) {
     this.demoControlFacade = demoControlFacade;
     this.plantCareService = plantCareService;
@@ -144,7 +146,7 @@ public class ControlInterface {
       }
     });
 
-    ComboBox<Plant> plantSelector = new ComboBox<>(
+    plantSelector = new ComboBox<>(
         FXCollections.observableArrayList(plantCareService.getPlants())
     );
     plantSelector.setPromptText("Select Plant");
@@ -179,9 +181,14 @@ public class ControlInterface {
     });
 
     root.getChildren().addAll(title, imageView, dayBox, timeBox, weatherBox, plantSelector, waterButton, resetButton);
+    refreshPlants();
   }
 
   public VBox getView() {
     return root;
+  }
+
+  public void refreshPlants() {
+    plantSelector.getItems().setAll(plantCareService.getPlants());
   }
 }

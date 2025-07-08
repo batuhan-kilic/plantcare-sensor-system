@@ -36,15 +36,18 @@ public class MainView {
   public void showPlantOverview() {
     PlantOverviewScreen overview = new PlantOverviewScreen(plantCareService, this);
     root.setCenter(overview.getView());
+    controlInterface.refreshPlants();
   }
 
   public void showAddPlantForm() {
     AddPlantScreen addPlantScreen = new AddPlantScreen(plantCareService, this);
     root.setCenter(addPlantScreen.getView());
+    controlInterface.refreshPlants();
   }
 
   public void showPlantDetail(String plantName) {
     PlantDetailScreen detailScreen = new PlantDetailScreen(plantCareService, plantName, this);
     root.setCenter(detailScreen.getView());
+    controlInterface.refreshPlants();
   }
 }
