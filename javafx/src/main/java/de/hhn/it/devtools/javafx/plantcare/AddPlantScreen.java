@@ -151,6 +151,7 @@ public class AddPlantScreen {
     PlantCareInstruction lavenderCare = new PlantCareInstruction(0.4, 4);
     PlantCareInstruction fernCare = new PlantCareInstruction(0.4, 7);
     PlantCareInstruction orchidCare = new PlantCareInstruction(0.3, 5);
+    PlantCareInstruction customCare = new PlantCareInstruction(0, 0);
 
     PlantSpecies tulip = new PlantSpecies("Tulip", tulipCare, 15.0, 25.0, 60.0);
     PlantSpecies cactus = new PlantSpecies("Cactus", cactusCare, 20.0, 35.0, 30.0);
@@ -159,6 +160,7 @@ public class AddPlantScreen {
     PlantSpecies lavender = new PlantSpecies("Lavender", lavenderCare, 14.0, 24.0, 50.0);
     PlantSpecies fern = new PlantSpecies("Fern", fernCare, 18.0, 22.0, 70.0);
     PlantSpecies orchid = new PlantSpecies("Orchid", orchidCare, 16.0, 28.0, 65.0);
+    PlantSpecies custom = new PlantSpecies("Custom", customCare, -90, 90.0, 50.0);
 
     return List.of(tulip, cactus, aloeVera, lotus, lavender, fern, orchid);
   }

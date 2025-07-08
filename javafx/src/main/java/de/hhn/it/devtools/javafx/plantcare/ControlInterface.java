@@ -6,11 +6,14 @@ import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import de.hhn.it.devtools.apis.plantcare.Weather;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.Arrays;
@@ -68,11 +71,30 @@ public class ControlInterface {
     timeOfDaySlider.setSnapToTicks(true);
     timeOfDaySlider.setShowTickMarks(true);
     timeOfDaySlider.setShowTickLabels(true);
+
     Label[] timeLabelsArr = {
-      new Label("Morning      "), new Label("                    Evening"), new Label("                         Night")
+        new Label("Morning        "),
+        new Label("    Evening          "),
+        new Label("      Night")
     };
-    javafx.scene.layout.HBox timeLabels = new javafx.scene.layout.HBox(10, timeLabelsArr);
-    VBox timeBox = new VBox(5, new Label("Tageszeit:"), timeOfDaySlider, timeLabels);
+
+    HBox timeLabels = new HBox();
+    timeLabels.setAlignment(Pos.CENTER);
+    timeLabels.setSpacing(0);
+
+    for (Label lbl : timeLabelsArr) {
+      lbl.setMaxWidth(Double.MAX_VALUE);
+      lbl.setAlignment(Pos.CENTER);
+      HBox.setHgrow(lbl, Priority.ALWAYS);
+      timeLabels.getChildren().add(lbl);
+    }
+
+    VBox timeBox = new VBox(5,
+        new Label("Tageszeit:"),
+        timeOfDaySlider,
+        timeLabels
+    );
+
     timeOfDaySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
       String[] times = {"Morning", "Evening", "Night"};
       demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
@@ -88,13 +110,31 @@ public class ControlInterface {
     weatherSlider.setShowTickLabels(true);
 
     Label[] weatherLabelsArr = {
-      new Label("Cloud"), new Label(" Rain"),
-      new Label("      Fog"), new Label("      Sun"),
-      new Label("        Wind"), new Label("      Snow")
+        new Label("Cloudy"),
+        new Label("Raining"),
+        new Label("Foggy"),
+        new Label("Sunny"),
+        new Label("Windy"),
+        new Label("Snowing")
     };
 
-    javafx.scene.layout.HBox weatherLabels = new javafx.scene.layout.HBox(10, weatherLabelsArr);
-    VBox weatherBox = new VBox(5, new Label("Weather:"), weatherSlider, weatherLabels);
+    HBox weatherLabels = new HBox();
+    weatherLabels.setPadding(new Insets(0, 5, 0, 5));
+    weatherLabels.setAlignment(Pos.CENTER);
+    weatherLabels.setSpacing(0);
+
+    for (Label lbl : weatherLabelsArr) {
+      HBox.setHgrow(lbl, Priority.ALWAYS);
+      lbl.setMaxWidth(Double.MAX_VALUE);
+      lbl.setAlignment(Pos.CENTER);
+      weatherLabels.getChildren().add(lbl);
+    }
+
+    VBox weatherBox = new VBox(5,
+        new Label("Weather:"),
+        weatherSlider,
+        weatherLabels
+    );
 
     weatherSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
       int index = newVal.intValue();
@@ -124,7 +164,7 @@ public class ControlInterface {
       Plant selected = plantSelector.getValue();
       if (selected != null) {
         plantCareService.waterPlant(selected);
-        plantCareService.simulate();
+        plantCareService.update();
         mainView.showPlantOverview();
       } else {
         new Alert(Alert.AlertType.WARNING, "Bitte eine Pflanze auswählen.").showAndWait();
@@ -134,7 +174,7 @@ public class ControlInterface {
     Button resetButton = new Button("Reset Simulation");
     resetButton.setOnAction(e -> {
       demoControlFacade.reset();
-      plantCareService.simulate();
+      plantCareService.update();
       mainView.showPlantOverview();
     });
 

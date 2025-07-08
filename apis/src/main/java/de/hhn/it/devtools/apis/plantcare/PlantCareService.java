@@ -72,4 +72,6 @@ public interface PlantCareService {
    * @return a set of all plants
    */
   Set<Plant> getAllPlants();
+
+  void update();
 }

@@ -245,4 +245,22 @@ public class PlantCareServiceImpl implements PlantCareService {
   public Set<Plant> getAllPlants() {
     return getPlants();
   }
+
+  @Override
+  public void update(){
+    for (Map.Entry<Plant, ManagedPlant> entry : managedPlants.entrySet()) {
+      Plant plant = entry.getKey();
+      ManagedPlant managedPlant = entry.getValue();
+
+      scenarioController.applyScenario((MoistureSensor) managedPlant.moistureSensor);
+      scenarioController.applyScenario((TemperatureSensor) managedPlant.temperatureSensor);
+
+
+      double newMoisture = managedPlant.moistureSensor.getCurrentMoisture();
+      plant.setMoistureLevel(newMoisture);
+      historyManager.recordMoisture(plant, newMoisture);
+
+      double newTemp = managedPlant.temperatureSensor.getCurrentTemperature();
+    }
+  }
 }
