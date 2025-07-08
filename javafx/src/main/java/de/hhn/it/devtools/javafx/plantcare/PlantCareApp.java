@@ -16,21 +16,23 @@ public class PlantCareApp extends Application {
         ScenarioController scenarioController = new ScenarioController();
         PlantCareService plantCareService = new PlantCareServiceImpl(scenarioController);
 
-        PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
-        PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
-        PlantSpecies tulip = new PlantSpecies("Tulip", tulipCare, 15.0, 25.0, 60.0);
-        PlantSpecies cactus = new PlantSpecies("Cactus", cactusCare, 20.0, 35.0, 30.0);
+    // 2. (Optional) Register some demo plants
+    PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
+    PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
+    PlantSpecies tulip = new PlantSpecies("Tulip", tulipCare, 15.0, 25.0, 60.0);
+    PlantSpecies cactus = new PlantSpecies("Cactus", cactusCare, 20.0, 35.0, 30.0);
 
-        Plant tulip1 = new Plant("Tulpe 1", tulip, "Fensterbank");
-        Plant cactus1 = new Plant("Kaktus 1", cactus, "Regal");
+    Plant tulip1 = new Plant("Tulpe 1", tulip, "Fensterbank");
+    Plant cactus1 = new Plant("Kaktus 1", cactus, "Regal");
 
-        plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
-        plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
+    plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
+    plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
 
-        new MainView(primaryStage, demoControl, plantCareService);
-    }
+    // 3. Show the UI
+    new MainView(primaryStage, demoControl, plantCareService);
+  }
 
-    public static void main(String[] args) {
-        launch();
-    }
+  public static void main(String[] args) {
+    launch();
+  }
 }
