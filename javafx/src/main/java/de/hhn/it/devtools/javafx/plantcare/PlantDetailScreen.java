@@ -71,8 +71,7 @@ public class PlantDetailScreen {
         // STATUS INDICATORS
         HBox statusBox = new HBox(40,
                 createIndicator(cur.temperature(), sp.getMinIdealTemperature(), sp.getMaxIdealTemperature()),
-                createIndicatorWithIdeal(cur.moisture(), sp.getIdealMoisture()),
-                createLightIndicator()
+                createIndicatorWithIdeal(cur.moisture(), sp.getIdealMoisture())
         );
         statusBox.setAlignment(Pos.CENTER);
         HBox detailBox = new HBox(40, imageNode, statusBox);
@@ -164,11 +163,6 @@ public class PlantDetailScreen {
         return indicator;
     }
 
-    private Circle createLightIndicator() {
-        Circle light = new Circle(12, Color.YELLOW);
-        light.setStroke(Color.BLACK);
-        return light;
-    }
 
     private void openEditDialog(Plant plant) {
         Dialog<String> dialog = new Dialog<>();
