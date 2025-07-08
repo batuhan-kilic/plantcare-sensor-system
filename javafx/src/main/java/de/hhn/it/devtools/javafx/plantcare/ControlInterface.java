@@ -57,7 +57,7 @@ public class ControlInterface {
     timeOfDaySlider.setShowTickMarks(true);
     timeOfDaySlider.setShowTickLabels(true);
     Label[] timeLabelsArr = {
-      new Label("Morgens"), new Label("Mittags"), new Label("Abends")
+      new Label("Morgens"), new Label("                      Mittags"), new Label("                     Abends")
     };
     javafx.scene.layout.HBox timeLabels = new javafx.scene.layout.HBox(10, timeLabelsArr);
     VBox timeBox = new VBox(5, new Label("Tageszeit:"), timeOfDaySlider, timeLabels);
@@ -76,9 +76,9 @@ public class ControlInterface {
     weatherSlider.setShowTickLabels(true);
 
     Label[] weatherLabelsArr = {
-      new Label("Cloud"), new Label("Rain"),
-      new Label("Fog"), new Label("Sun"),
-      new Label("Wind"), new Label("Snow")
+      new Label("Cloud"), new Label(" Rain"),
+      new Label("      Fog"), new Label("      Sun"),
+      new Label("    Wind"), new Label("     Snow")
     };
 
     javafx.scene.layout.HBox weatherLabels = new javafx.scene.layout.HBox(10, weatherLabelsArr);
