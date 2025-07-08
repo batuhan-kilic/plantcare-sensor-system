@@ -71,7 +71,8 @@ public class PlantDetailScreen {
         // STATUS INDICATORS
         HBox statusBox = new HBox(40,
                 createIndicator(cur.temperature(), sp.getMinIdealTemperature(), sp.getMaxIdealTemperature()),
-                createIndicator(cur.moisture(), sp.getIdealMoisture() - 10, sp.getIdealMoisture() + 10)
+                createIndicatorWithIdeal(cur.moisture(), sp.getIdealMoisture()),
+                createLightIndicator()
         );
         statusBox.setAlignment(Pos.CENTER);
         HBox detailBox = new HBox(40, imageNode, statusBox);
@@ -89,15 +90,17 @@ public class PlantDetailScreen {
         HBox idealBox = new HBox(20,
                 createInfoCard("Ideal Temperature:", sp.getMinIdealTemperature() + " - " + sp.getMaxIdealTemperature() + " °C"),
                 createInfoCard("Ideal Moisture:", sp.getIdealMoisture() + "%"),
-                createInfoCard("Watering Interval:", sp.getCareInstruction().getWateringIntervalDays() + " days")
+                createInfoCard("Watering Interval:", sp.getCareInstruction().getWateringIntervalDays() + " days"),
+                createInfoCard("Ideal Light:", "6h of light per day")
         );
         idealBox.setAlignment(Pos.CENTER);
         idealBox.setPadding(new Insets(10));
-
+        idealBox.setStyle("-fx-background-color: lightgray;");
 
         // CARE INSTRUCTIONS
         VBox careBox = new VBox(10);
         careBox.setPadding(new Insets(10));
+        careBox.setStyle("-fx-background-color: lightgray;");
         Label careTitle = new Label("Care instructions for " + sp.getName() + " in " + plant.getLocation());
         careTitle.setFont(Font.font("System", FontWeight.BOLD, 14));
         TextArea careText = new TextArea(
@@ -148,7 +151,24 @@ public class PlantDetailScreen {
         return indicator;
     }
 
+    private Circle createIndicatorWithIdeal(double value, double ideal) {
+        double tolerance = 10.0;
+        Color color;
+        if (value < ideal - tolerance || value > ideal + tolerance) {
+            color = Color.RED;
+        } else {
+            color = Color.GREEN;
+        }
+        Circle indicator = new Circle(12, color);
+        indicator.setStroke(Color.BLACK);
+        return indicator;
+    }
 
+    private Circle createLightIndicator() {
+        Circle light = new Circle(12, Color.YELLOW);
+        light.setStroke(Color.BLACK);
+        return light;
+    }
 
     private void openEditDialog(Plant plant) {
         Dialog<String> dialog = new Dialog<>();
