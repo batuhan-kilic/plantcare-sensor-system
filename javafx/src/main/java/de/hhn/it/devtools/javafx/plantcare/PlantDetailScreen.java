@@ -68,16 +68,19 @@ public class PlantDetailScreen {
         }
         Node imageNode = imageView.getImage() != null ? imageView : createPlaceholder();
 
-        // STATUS INDICATORS
-        HBox statusBox = new HBox(40,
-                createIndicator(cur.temperature(), sp.getMinIdealTemperature(), sp.getMaxIdealTemperature()),
+        // STATUS INDICATORS WITH LABELS
+        VBox tempIndicator = createLabeledIndicator(
+                "Temperature:\n" + String.format("%.1f°C", cur.temperature()),
+                createIndicator(cur.temperature(), sp.getMinIdealTemperature(), sp.getMaxIdealTemperature())
+        );
+        VBox moistIndicator = createLabeledIndicator(
+                "Moisture:\n" + String.format("%.1f%%", cur.moisture()),
                 createIndicatorWithIdeal(cur.moisture(), sp.getIdealMoisture())
         );
+        HBox statusBox = new HBox(40, imageNode, new HBox(20, tempIndicator, moistIndicator));
         statusBox.setAlignment(Pos.CENTER);
-        HBox detailBox = new HBox(40, imageNode, statusBox);
-        detailBox.setAlignment(Pos.CENTER);
 
-        // ADVICE BANNER
+        // AUTOMATIC CARE ADVICE
         Label advice = new Label(
                 String.join("\n\n", service.getCareTips(plant))
         );
@@ -96,7 +99,7 @@ public class PlantDetailScreen {
         idealBox.setPadding(new Insets(10));
         idealBox.setStyle("-fx-background-color: lightgray;");
 
-        // CARE INSTRUCTIONS
+        // CUSTOM CARE INSTRUCTIONS
         VBox careBox = new VBox(10);
         careBox.setPadding(new Insets(10));
         careBox.setStyle("-fx-background-color: lightgray;");
@@ -126,43 +129,36 @@ public class PlantDetailScreen {
         HBox btnBox = new HBox(20, editBtn, removeBtn, backBtn);
         btnBox.setAlignment(Pos.CENTER);
 
-        root.getChildren().addAll(
-                headerBox,
-                detailBox,
-                advice,
-                idealBox,
-                careBox,
-                btnBox
-        );
+        root.getChildren().addAll(headerBox, statusBox, advice, idealBox, careBox, btnBox);
+    }
+
+    private VBox createLabeledIndicator(String labelText, Circle indicator) {
+        Label label = new Label(labelText);
+        label.setFont(Font.font("System", FontWeight.NORMAL, 12));
+        VBox box = new VBox(5, indicator, label);
+        box.setAlignment(Pos.CENTER);
+        return box;
     }
 
     private Circle createIndicator(double value, double low, double high) {
         Color color;
-        if (value < low) {
-            color = Color.RED;
-        } else if (value > high) {
-            color = Color.GREEN;
-        } else {
-            color = Color.YELLOW;
-        }
-        Circle indicator = new Circle(12, color);
-        indicator.setStroke(Color.BLACK);
-        return indicator;
+        if (value < low) color = Color.RED;
+        else if (value > high) color = Color.GREEN;
+        else color = Color.YELLOW;
+        Circle c = new Circle(12, color);
+        c.setStroke(Color.BLACK);
+        return c;
     }
 
     private Circle createIndicatorWithIdeal(double value, double ideal) {
-        double tolerance = 10.0;
-        Color color;
-        if (value < ideal - tolerance || value > ideal + tolerance) {
-            color = Color.RED;
-        } else {
-            color = Color.GREEN;
-        }
-        Circle indicator = new Circle(12, color);
-        indicator.setStroke(Color.BLACK);
-        return indicator;
+        double tol = 10.0;
+        Color color = (value < ideal - tol || value > ideal + tol)
+                ? Color.RED
+                : Color.GREEN;
+        Circle c = new Circle(12, color);
+        c.setStroke(Color.BLACK);
+        return c;
     }
-
 
     private void openEditDialog(Plant plant) {
         Dialog<String> dialog = new Dialog<>();
