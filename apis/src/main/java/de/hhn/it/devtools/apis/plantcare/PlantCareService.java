@@ -22,7 +22,7 @@ public interface PlantCareService {
    * Returns the simulated sensor data for a plant.
    *
    * @param plant the requested plant
-   * @return      the current condition of the plant
+   * @return the current condition of the plant
    */
   PlantCondition getCurrentCondition(Plant plant);
 
@@ -31,7 +31,7 @@ public interface PlantCareService {
    *
    * @param current the current sensor data
    * @param ideal   the ideal environmental conditions
-   * @return        true if the plant is healthy; false otherwise
+   * @return true if the plant is healthy; false otherwise
    */
   boolean isHealthy(PlantCondition current, IdealCondition ideal);
 
@@ -40,7 +40,7 @@ public interface PlantCareService {
    *
    * @param current the current sensor data
    * @param ideal   the ideal environmental conditions
-   * @return        a list of warning messages
+   * @return a list of warning messages
    */
   List<String> getWarnings(PlantCondition current, IdealCondition ideal);
 
@@ -48,7 +48,7 @@ public interface PlantCareService {
    * Returns a list of care tips for a specific plant.
    *
    * @param plant the requested plant
-   * @return      a list of plant care tips
+   * @return a list of plant care tips
    */
   List<String> getCareTips(Plant plant);
 
@@ -64,12 +64,12 @@ public interface PlantCareService {
    */
   void waterPlant(Plant plant);
 
-    Set<Plant> getPlants();
+  Set<Plant> getPlants();
 
-    /**
-     * Returns all registered plants.
-     *
-     * @return a set of all plants
-     */
-    Set<Plant> getAllPlants();
+  /**
+   * Returns all registered plants.
+   *
+   * @return a set of all plants
+   */
+  Set<Plant> getAllPlants();
 }

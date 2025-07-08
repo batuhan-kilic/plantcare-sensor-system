@@ -135,13 +135,4 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
     if (current > 100.0) current = 100.0;
     plantMoistureLevels.put(plantName, current);
   }
-
-  /**
-   * Registers a plant with its initial moisture (from environment).
-   * Overwrites existing entries so new UI-added plants can replace initial ones.
-   * @param name The plant's name.
-   */
-  public void registerPlant(String name) {
-    plantMoistureLevels.put(name, environmentMoisture);
-  }
 }

@@ -1,9 +1,12 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
+import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import de.hhn.it.devtools.apis.plantcare.Weather;
+import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -13,6 +16,7 @@ import javafx.scene.layout.VBox;
 import java.util.Arrays;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.util.StringConverter;
 
 public class ControlInterface {
 
@@ -36,8 +40,8 @@ public class ControlInterface {
     // Add image below the title
     Image image = new Image("plantcare/ControlInterface.png");
     ImageView imageView = new ImageView(image);
-    imageView.setFitWidth(280); // Adjust size as needed
-    imageView.setFitHeight(250); // Adjust size as needed
+    imageView.setFitWidth(280);
+    imageView.setFitHeight(250);
 
     Slider daySlider = new Slider(0, 6, 0);
     daySlider.setMajorTickUnit(1);
@@ -100,20 +104,30 @@ public class ControlInterface {
       }
     });
 
-    ComboBox<String> plantSelector = new ComboBox<>();
-    plantSelector.setPromptText("Select Plant");
-    plantSelector.getItems().addAll(
-      plantCareService.getAllPlants().stream().map(p -> p.getName()).toList()
+    ComboBox<Plant> plantSelector = new ComboBox<>(
+        FXCollections.observableArrayList(plantCareService.getPlants())
     );
+    plantSelector.setPromptText("Select Plant");
+    plantSelector.setConverter(new StringConverter<>() {
+      @Override
+      public String toString(Plant p) {
+        return p == null ? "" : p.getName();
+      }
+      @Override
+      public Plant fromString(String string) {
+        return null;
+      }
+    });
 
     Button waterButton = new Button("Water Plant");
     waterButton.setOnAction(e -> {
-      String selectedPlant = plantSelector.getValue();
-      if (selectedPlant != null) {
-        demoControlFacade.registerPlant(selectedPlant);
-        demoControlFacade.waterSpecific(selectedPlant); // Assumes this method exists
+      Plant selected = plantSelector.getValue();
+      if (selected != null) {
+        plantCareService.waterPlant(selected);
         plantCareService.simulate();
         mainView.showPlantOverview();
+      } else {
+        new Alert(Alert.AlertType.WARNING, "Bitte eine Pflanze auswählen.").showAndWait();
       }
     });
 
