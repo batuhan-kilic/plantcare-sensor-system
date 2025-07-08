@@ -92,8 +92,7 @@ public class PlantDetailScreen {
         HBox idealBox = new HBox(20,
                 createInfoCard("Ideal Temperature:", sp.getMinIdealTemperature() + " - " + sp.getMaxIdealTemperature() + " °C"),
                 createInfoCard("Ideal Moisture:", sp.getIdealMoisture() + "%"),
-                createInfoCard("Watering Interval:", sp.getCareInstruction().getWateringIntervalDays() + " days"),
-                createInfoCard("Ideal Light:", "6h of light per day")
+                createInfoCard("Watering Interval:", sp.getCareInstruction().getWateringIntervalDays() + " days")
         );
         idealBox.setAlignment(Pos.CENTER);
         idealBox.setPadding(new Insets(10));
