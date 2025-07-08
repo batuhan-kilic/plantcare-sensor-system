@@ -162,7 +162,7 @@ public class AddPlantScreen {
     PlantSpecies orchid = new PlantSpecies("Orchid", orchidCare, 16.0, 28.0, 65.0);
     PlantSpecies custom = new PlantSpecies("Custom", customCare, -90, 90.0, 50.0);
 
-    return List.of(tulip, cactus, aloeVera, lotus, lavender, fern, orchid);
+    return List.of(tulip, cactus, aloeVera, lotus, lavender, fern, orchid, custom);
   }
 
   private void showAlert(String msg) {
