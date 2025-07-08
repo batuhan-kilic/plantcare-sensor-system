@@ -6,10 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Mockito-freie Tests für PlantCareServiceImpl.
- * Alle Abhängigkeiten werden hier als einfache Unterklassen (Stubs) erzeugt.
- */
+
 class PlantCareServiceImplTest {
 
     /* ------------  minimale Sensor-Stubs ------------------------------- */
