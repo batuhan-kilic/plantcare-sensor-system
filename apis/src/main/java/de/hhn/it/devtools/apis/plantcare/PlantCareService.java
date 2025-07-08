@@ -1,6 +1,7 @@
 package de.hhn.it.devtools.apis.plantcare;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Facade for managing and monitoring plants
@@ -62,4 +63,6 @@ public interface PlantCareService {
    * @param plant Plant to be watered.
    */
   void waterPlant(Plant plant);
+
+    Set<Plant> getPlants();
 }
