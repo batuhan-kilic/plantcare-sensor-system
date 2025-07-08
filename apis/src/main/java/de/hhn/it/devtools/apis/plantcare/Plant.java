@@ -62,7 +62,6 @@ public class Plant {
   public void setMoistureLevel(double level) {
     this.moistureLevel = Math.max(0, Math.min(100, level));
   }
-
   /**
    * Gets the location of the plant.
    *

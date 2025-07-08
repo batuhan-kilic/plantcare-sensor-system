@@ -195,9 +195,11 @@ public class PlantCareServiceImpl implements PlantCareService {
    */
   public void waterPlant(Plant plant) {
     ManagedPlant managedPlant = getManagedPlantOrThrow(plant);
-    managedPlant.moistureSensor.water();
+    double idealMoisture = plant.getSpecies().getIdealMoisture();
+    managedPlant.moistureSensor.water(idealMoisture);
     plant.setMoistureLevel(managedPlant.moistureSensor.getCurrentMoisture());
     managedPlant.lastWatered = LocalDateTime.now();
+    System.out.println("Ideal soil moisture for " + plant.getName() + ": " + idealMoisture);
   }
 
   /**
