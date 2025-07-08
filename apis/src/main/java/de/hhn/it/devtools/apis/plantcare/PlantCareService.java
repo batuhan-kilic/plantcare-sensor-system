@@ -1,3 +1,4 @@
+// File: PlantCareService.java
 package de.hhn.it.devtools.apis.plantcare;
 
 import java.util.List;
@@ -6,7 +7,6 @@ import java.util.Set;
 /**
  * Facade for managing and monitoring plants
  */
-
 public interface PlantCareService {
 
   /**
@@ -64,7 +64,20 @@ public interface PlantCareService {
    */
   void waterPlant(Plant plant);
 
-  Set<Plant> getPlants();
+  /**
+   * Removes a plant from monitoring.
+   *
+   * @param plant the plant to remove
+   */
+  void removePlant(Plant plant);
+
+  /**
+   * Updates the custom care instructions for a plant.
+   *
+   * @param plant        the plant to update
+   * @param instructions the new care instructions text
+   */
+  void updateCareInstructions(Plant plant, String instructions);
 
   /**
    * Returns all registered plants.
@@ -73,5 +86,17 @@ public interface PlantCareService {
    */
   Set<Plant> getAllPlants();
 
+  /**
+   * Alias for getAllPlants() to support legacy UI code.
+   *
+   * @return a set of all plants
+   */
+  default Set<Plant> getPlants() {
+    return getAllPlants();
+  }
+
+  /**
+   * General update/tick method for service.
+   */
   void update();
 }
