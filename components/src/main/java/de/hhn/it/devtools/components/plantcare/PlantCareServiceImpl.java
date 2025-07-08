@@ -241,4 +241,8 @@ public class PlantCareServiceImpl implements PlantCareService {
         species.getIdealMoisture()
     );
   }
+  @Override
+  public Set<Plant> getAllPlants() {
+    return getPlants();
+  }
 }

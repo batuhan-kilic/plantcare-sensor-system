@@ -100,11 +100,20 @@ public class ControlInterface {
       }
     });
 
-    Button waterButton = new Button("Water All Plants");
+    ComboBox<String> plantSelector = new ComboBox<>();
+    plantSelector.setPromptText("Select Plant");
+    plantSelector.getItems().addAll(
+      plantCareService.getAllPlants().stream().map(p -> p.getName()).toList()
+    );
+
+    Button waterButton = new Button("Water Plant");
     waterButton.setOnAction(e -> {
-      demoControlFacade.water();
-      plantCareService.simulate();
-      mainView.showPlantOverview();
+      String selectedPlant = plantSelector.getValue();
+      if (selectedPlant != null) {
+        demoControlFacade.waterSpecific(selectedPlant); // Assumes this method exists
+        plantCareService.simulate();
+        mainView.showPlantOverview();
+      }
     });
 
     Button resetButton = new Button("Reset Simulation");
@@ -114,7 +123,7 @@ public class ControlInterface {
       mainView.showPlantOverview();
     });
 
-    root.getChildren().addAll(title, imageView, dayBox, timeBox, weatherBox, waterButton, resetButton);
+    root.getChildren().addAll(title, imageView, dayBox, timeBox, weatherBox, plantSelector, waterButton, resetButton);
   }
 
   public VBox getView() {

@@ -65,4 +65,11 @@ public interface PlantCareService {
   void waterPlant(Plant plant);
 
     Set<Plant> getPlants();
+
+    /**
+     * Returns all registered plants.
+     *
+     * @return a set of all plants
+     */
+    Set<Plant> getAllPlants();
 }

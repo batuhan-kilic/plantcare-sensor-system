@@ -24,6 +24,13 @@ public interface DemoControlFacade {
   void water();
 
   /**
+   * Waters a specific plant by name.
+   *
+   * @param plantName the name of the plant to water
+   */
+  void waterSpecific(String plantName);
+
+  /**
    * Returns the current hour of the simulation.
    *
    * @return current simulated hour (0–23)

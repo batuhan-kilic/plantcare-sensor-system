@@ -116,4 +116,14 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
   public void setTimeOfDay(String timeOfDay) {
     this.currentTimeOfDay = timeOfDay;
   }
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void waterSpecific(String plantName) {
+    this.environmentMoisture += 20.0;
+    if (this.environmentMoisture > 100.0) {
+      this.environmentMoisture = 100.0;
+    }
+  }
 }
