@@ -78,7 +78,7 @@ public class ControlInterface {
           {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
       demoControlFacade.setDay(days[newVal.intValue()]);
       plantCareService.simulate();
-      mainView.showPlantOverview();
+
     });
 
     Slider timeOfDaySlider = new Slider(0, 2, 0);
@@ -115,7 +115,7 @@ public class ControlInterface {
       String[] times = {"Morning", "Evening", "Night"};
       demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
       plantCareService.simulate();
-      mainView.showPlantOverview();
+
     });
 
     Slider weatherSlider = new Slider(0, 5, 2);
@@ -182,7 +182,7 @@ public class ControlInterface {
       if (selected != null) {
         plantCareService.waterPlant(selected);
         plantCareService.update();
-        mainView.showPlantOverview();
+
       } else {
         new Alert(Alert.AlertType.WARNING, "Please select a plant.").showAndWait();
       }

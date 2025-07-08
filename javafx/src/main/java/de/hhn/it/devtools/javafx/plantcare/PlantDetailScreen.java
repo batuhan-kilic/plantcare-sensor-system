@@ -71,7 +71,7 @@ public class PlantDetailScreen {
         // STATUS INDICATORS WITH LABELS
         VBox tempIndicator = createLabeledIndicator(
                 "Temperature:\n" + String.format("%.1f°C", cur.temperature()),
-                createIndicator(cur.temperature(), sp.getMinIdealTemperature(), sp.getMaxIdealTemperature())
+                createTemperatureIndicator(cur.temperature(), sp.getMinIdealTemperature(), sp.getMaxIdealTemperature())
         );
         VBox moistIndicator = createLabeledIndicator(
                 "Moisture:\n" + String.format("%.1f%%", cur.moisture()),
@@ -139,11 +139,14 @@ public class PlantDetailScreen {
         return box;
     }
 
-    private Circle createIndicator(double value, double low, double high) {
+    private Circle createTemperatureIndicator(double value, double idealLow, double idealHigh) {
+        double tolerance = 2.0; // ±2°C tolerance
         Color color;
-        if (value < low) color = Color.RED;
-        else if (value > high) color = Color.GREEN;
-        else color = Color.YELLOW;
+        if (value < idealLow - tolerance || value > idealHigh + tolerance) {
+            color = Color.RED;
+        } else {
+            color = Color.GREEN;
+        }
         Circle c = new Circle(12, color);
         c.setStroke(Color.BLACK);
         return c;
