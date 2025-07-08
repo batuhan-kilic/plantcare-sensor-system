@@ -2,6 +2,8 @@ package de.hhn.it.devtools.components.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
 import de.hhn.it.devtools.apis.plantcare.Weather;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Concrete implementation of the DemoControlFacade interface.
@@ -16,6 +18,7 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
   private Weather currentWeather;
   private String currentDay;
   private String currentTimeOfDay;
+  private final Map<String, Double> plantMoistureLevels = new HashMap<>();
 
   /**
    * Creates a new instance of the environment controller.
@@ -121,9 +124,17 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
    */
   @Override
   public void waterSpecific(String plantName) {
-    this.environmentMoisture += 20.0;
-    if (this.environmentMoisture > 100.0) {
-      this.environmentMoisture = 100.0;
-    }
+    double current = plantMoistureLevels.getOrDefault(plantName, environmentMoisture);
+    current += 20.0;
+    if (current > 100.0) current = 100.0;
+    plantMoistureLevels.put(plantName, current);
+  }
+
+  /**
+   * Registers a plant with its initial moisture (from environment).
+   * @param name The plant's name.
+   */
+  public void registerPlant(String name) {
+    plantMoistureLevels.putIfAbsent(name, environmentMoisture);
   }
 }
