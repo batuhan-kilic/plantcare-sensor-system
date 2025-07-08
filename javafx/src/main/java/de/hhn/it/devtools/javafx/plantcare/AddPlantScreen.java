@@ -1,6 +1,8 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.*;
+import de.hhn.it.devtools.components.plantcare.MoistureSensor;
+import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
