@@ -2,8 +2,14 @@ package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
 import de.hhn.it.devtools.apis.plantcare.Plant;
+import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
+import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
 import de.hhn.it.devtools.apis.plantcare.Weather;
+import de.hhn.it.devtools.components.plantcare.MoistureSensor;
+import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
+import java.util.ArrayList;
+import java.util.List;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -33,6 +39,10 @@ public class ControlInterface {
   private final PlantCareService plantCareService;
   private final MainView mainView;
 
+  private final Slider daySlider;
+  private final Slider timeOfDaySlider;
+  private final Slider weatherSlider;
+
   private final ComboBox<Plant> plantSelector;
 
   /**
@@ -61,7 +71,7 @@ public class ControlInterface {
     imageView.setFitWidth(280);
     imageView.setFitHeight(250);
 
-    Slider daySlider = new Slider(0, 6, 0);
+    daySlider = new Slider(0, 6, 0);
     daySlider.setMajorTickUnit(1);
     daySlider.setMinorTickCount(0);
     daySlider.setSnapToTicks(true);
@@ -81,7 +91,7 @@ public class ControlInterface {
       refreshCurrentScreen();
     });
 
-    Slider timeOfDaySlider = new Slider(0, 2, 0);
+    timeOfDaySlider = new Slider(0, 2, 0);
     timeOfDaySlider.setMajorTickUnit(1);
     timeOfDaySlider.setMinorTickCount(0);
     timeOfDaySlider.setSnapToTicks(true);
@@ -118,7 +128,7 @@ public class ControlInterface {
       refreshCurrentScreen();
     });
 
-    Slider weatherSlider = new Slider(0, 5, 2);
+    weatherSlider = new Slider(0, 5, 2);
     weatherSlider.setMajorTickUnit(1);
     weatherSlider.setMinorTickCount(0);
     weatherSlider.setSnapToTicks(true);
@@ -191,8 +201,34 @@ public class ControlInterface {
     Button resetButton = new Button("Reset Simulation");
     resetButton.setOnAction(e -> {
       demoControlFacade.reset();
+
+      List<Plant> all = new ArrayList<>(plantCareService.getAllPlants());
+
+      for (Plant p : all) {
+        plantCareService.removePlant(p);
+      }
+
+      PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
+      PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
+      PlantSpecies tulip = new PlantSpecies("Tulip", tulipCare, 15.0, 25.0, 60.0);
+      PlantSpecies cactus = new PlantSpecies("Cactus", cactusCare, 20.0, 35.0, 30.0);
+
+      Plant tulip1 = new Plant("Tulip 1", tulip, "Window");
+      Plant cactus1 = new Plant("Cactus 1", cactus, "Shelf");
+
+      plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
+      plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
+      
+      tulip1.setImagePath("plantcare/tulip.png");
+      cactus1.setImagePath("plantcare/cactus.png");
+
+      daySlider.setValue(0);
+      timeOfDaySlider.setValue(0);
+      weatherSlider.setValue(2);
+
       plantCareService.update();
-      refreshCurrentScreen();
+      refreshPlants();
+      mainView.showPlantOverview();
     });
 
     root.getChildren()
