@@ -21,6 +21,11 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.util.StringConverter;
 
+/**
+ * ControlInterface is the GUI panel that allows users to interact with the plant care system.
+ * It provides controls for selecting a plant, setting environmental parameters (day, time, weather),
+ * and triggering actions such as watering the selected plant or resetting the simulation.
+ */
 public class ControlInterface {
 
   private final VBox root;
@@ -30,7 +35,15 @@ public class ControlInterface {
 
   private final ComboBox<Plant> plantSelector;
 
-  public ControlInterface(DemoControlFacade demoControlFacade, PlantCareService plantCareService, MainView mainView) {
+  /**
+   * Constructs a ControlInterface instance.
+   *
+   * @param demoControlFacade the facade to control demo environment variables like day and weather
+   * @param plantCareService  the service managing plant data and actions
+   * @param mainView          the main view to update after interactions
+   */
+  public ControlInterface(DemoControlFacade demoControlFacade, PlantCareService plantCareService,
+                          MainView mainView) {
     this.demoControlFacade = demoControlFacade;
     this.plantCareService = plantCareService;
     this.mainView = mainView;
@@ -55,13 +68,14 @@ public class ControlInterface {
     daySlider.setShowTickMarks(true);
     daySlider.setShowTickLabels(true);
     Label[] dayLabelsArr = {
-      new Label("Monday"), new Label("Tuesday"), new Label("Wednesday"),
-      new Label("Thursday"), new Label("Friday"), new Label("Saturday"), new Label("Sunday")
+        new Label("Monday"), new Label("Tuesday"), new Label("Wednesday"),
+        new Label("Thursday"), new Label("Friday"), new Label("Saturday"), new Label("Sunday")
     };
     javafx.scene.layout.HBox dayLabels = new javafx.scene.layout.HBox(10, dayLabelsArr);
-    VBox dayBox = new VBox(5, new Label("Wochentag:"), daySlider, dayLabels);
+    VBox dayBox = new VBox(5, new Label("Weekday:"), daySlider, dayLabels);
     daySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
-      String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+      String[] days =
+          {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
       demoControlFacade.setDay(days[newVal.intValue()]);
       plantCareService.simulate();
       mainView.showPlantOverview();
@@ -92,7 +106,7 @@ public class ControlInterface {
     }
 
     VBox timeBox = new VBox(5,
-        new Label("Tageszeit:"),
+        new Label("Time of Day:"),
         timeOfDaySlider,
         timeLabels
     );
@@ -155,6 +169,7 @@ public class ControlInterface {
       public String toString(Plant p) {
         return p == null ? "" : p.getName();
       }
+
       @Override
       public Plant fromString(String string) {
         return null;
@@ -169,7 +184,7 @@ public class ControlInterface {
         plantCareService.update();
         mainView.showPlantOverview();
       } else {
-        new Alert(Alert.AlertType.WARNING, "Bitte eine Pflanze auswählen.").showAndWait();
+        new Alert(Alert.AlertType.WARNING, "Please select a plant.").showAndWait();
       }
     });
 
@@ -180,14 +195,24 @@ public class ControlInterface {
       mainView.showPlantOverview();
     });
 
-    root.getChildren().addAll(title, imageView, dayBox, timeBox, weatherBox, plantSelector, waterButton, resetButton);
+    root.getChildren()
+        .addAll(title, imageView, dayBox, timeBox, weatherBox, plantSelector, waterButton,
+            resetButton);
     refreshPlants();
   }
 
+  /**
+   * Returns the root VBox that contains all control elements.
+   *
+   * @return the main container VBox for the control interface
+   */
   public VBox getView() {
     return root;
   }
 
+  /**
+   * Refreshes the list of plants in the plant selector ComboBox.
+   */
   public void refreshPlants() {
     plantSelector.getItems().setAll(plantCareService.getPlants());
   }
