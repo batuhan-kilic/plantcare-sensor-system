@@ -11,6 +11,8 @@ import javafx.scene.control.Slider;
 import javafx.scene.layout.VBox;
 
 import java.util.Arrays;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 public class ControlInterface {
 
@@ -29,7 +31,13 @@ public class ControlInterface {
     root.setPrefWidth(300);
 
     Label title = new Label("Control Panel");
-    title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+    title.setStyle("-fx-font-size: 30px; -fx-font-weight: bold;");
+
+    // Add image below the title
+    Image image = new Image("plantcare/ControlInterface.png");
+    ImageView imageView = new ImageView(image);
+    imageView.setFitWidth(280); // Adjust size as needed
+    imageView.setFitHeight(250); // Adjust size as needed
 
     Slider daySlider = new Slider(0, 6, 0);
     daySlider.setMajorTickUnit(1);
@@ -106,7 +114,7 @@ public class ControlInterface {
       mainView.showPlantOverview();
     });
 
-    root.getChildren().addAll(title, dayBox, timeBox, weatherBox, waterButton, resetButton);
+    root.getChildren().addAll(title, imageView, dayBox, timeBox, weatherBox, waterButton, resetButton);
   }
 
   public VBox getView() {
