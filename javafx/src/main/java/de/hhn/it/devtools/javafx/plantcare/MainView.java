@@ -1,6 +1,7 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
+import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
@@ -20,6 +21,12 @@ public class MainView {
   private final DemoControlFacade demoControlFacade;
   private final PlantCareService plantCareService;
 
+  private ScreenType currentScreen;
+  private String lastPlant;
+
+
+  public enum ScreenType { OVERVIEW, ADDPLANT, DETAILS }
+
   /**
    * Main view that manages the primary UI layout for the Smart Plant Care System.
    * Contains the plant overview screen, add plant screen, and plant detail screen.
@@ -32,6 +39,8 @@ public class MainView {
 
     this.root = new BorderPane();
     this.controlInterface = new ControlInterface(demoControlFacade, plantCareService, this);
+
+    this.currentScreen = ScreenType.OVERVIEW;
 
     root.setRight(controlInterface.getView());
 
@@ -50,6 +59,7 @@ public class MainView {
     PlantOverviewScreen overview = new PlantOverviewScreen(plantCareService, this);
     root.setCenter(overview.getView());
     controlInterface.refreshPlants();
+    currentScreen = ScreenType.OVERVIEW;
   }
 
   /**
@@ -59,6 +69,7 @@ public class MainView {
     AddPlantScreen addPlantScreen = new AddPlantScreen(plantCareService, this);
     root.setCenter(addPlantScreen.getView());
     controlInterface.refreshPlants();
+    currentScreen = ScreenType.ADDPLANT;
   }
 
   /**
@@ -70,5 +81,15 @@ public class MainView {
     PlantDetailScreen detailScreen = new PlantDetailScreen(plantCareService, plantName, this);
     root.setCenter(detailScreen.getView());
     controlInterface.refreshPlants();
+    currentScreen = ScreenType.DETAILS;
+    lastPlant = plantName;
+  }
+
+  public String getLastPlant() {
+    return lastPlant;
+  }
+
+  public ScreenType getCurrentScreen() {
+    return currentScreen;
   }
 }

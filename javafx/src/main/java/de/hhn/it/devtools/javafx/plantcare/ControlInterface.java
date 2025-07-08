@@ -78,7 +78,7 @@ public class ControlInterface {
           {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
       demoControlFacade.setDay(days[newVal.intValue()]);
       plantCareService.simulate();
-
+      refreshCurrentScreen();
     });
 
     Slider timeOfDaySlider = new Slider(0, 2, 0);
@@ -115,7 +115,7 @@ public class ControlInterface {
       String[] times = {"Morning", "Evening", "Night"};
       demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
       plantCareService.simulate();
-
+      refreshCurrentScreen();
     });
 
     Slider weatherSlider = new Slider(0, 5, 2);
@@ -182,7 +182,7 @@ public class ControlInterface {
       if (selected != null) {
         plantCareService.waterPlant(selected);
         plantCareService.update();
-
+        refreshCurrentScreen();
       } else {
         new Alert(Alert.AlertType.WARNING, "Please select a plant.").showAndWait();
       }
@@ -192,7 +192,7 @@ public class ControlInterface {
     resetButton.setOnAction(e -> {
       demoControlFacade.reset();
       plantCareService.update();
-      mainView.showPlantOverview();
+      refreshCurrentScreen();
     });
 
     root.getChildren()
@@ -215,5 +215,15 @@ public class ControlInterface {
    */
   public void refreshPlants() {
     plantSelector.getItems().setAll(plantCareService.getPlants());
+  }
+
+  public void refreshCurrentScreen(){
+    MainView.ScreenType screen = mainView.getCurrentScreen();
+    switch(screen){
+      case OVERVIEW -> mainView.showPlantOverview();
+      case ADDPLANT -> mainView.showAddPlantForm();
+      case DETAILS -> mainView.showPlantDetail(mainView.getLastPlant());
+      default -> mainView.showPlantOverview();
+    }
   }
 }
