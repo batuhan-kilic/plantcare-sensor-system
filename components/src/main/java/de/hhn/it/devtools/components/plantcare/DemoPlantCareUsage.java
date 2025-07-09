@@ -1,6 +1,13 @@
 package de.hhn.it.devtools.components.plantcare;
 
-import de.hhn.it.devtools.apis.plantcare.*;
+import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
+import de.hhn.it.devtools.apis.plantcare.IdealCondition;
+import de.hhn.it.devtools.apis.plantcare.Plant;
+import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
+import de.hhn.it.devtools.apis.plantcare.PlantCareService;
+import de.hhn.it.devtools.apis.plantcare.PlantCondition;
+import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
+import de.hhn.it.devtools.apis.plantcare.Weather;
 import java.util.List;
 
 /**
