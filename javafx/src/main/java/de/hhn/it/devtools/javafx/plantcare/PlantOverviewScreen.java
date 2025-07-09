@@ -3,6 +3,7 @@ package de.hhn.it.devtools.javafx.plantcare;
 import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import java.io.File;
+import java.util.Set;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -17,8 +18,12 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 
-import java.util.Set;
-
+/**
+ * The PlantOverviewScreen displays all plants in a tiled card layout.
+ * It retrieves the current set of plants from a {@link PlantCareService}
+ * and integrates with the {@link MainView} for navigation (adding new plants
+ * or viewing plant details).
+ */
 public class PlantOverviewScreen {
 
   private final VBox root;
@@ -27,6 +32,17 @@ public class PlantOverviewScreen {
 
   TilePane plantGrid;
 
+  /**
+   * Creates a new PlantOverviewScreen.
+   *
+   * <p>Initializes the UI with a header (title + "Add New Plant" button),
+   * a scrollable {@link TilePane} containing plant cards, and immediately
+   * loads the existing plants from the provided service.
+   * </p>
+   *
+   * @param plantCareService the service used to fetch and manage plant data
+   * @param mainView the main application view used for navigation and detail display
+   */
   public PlantOverviewScreen(PlantCareService plantCareService, MainView mainView) {
     this.plantCareService = plantCareService;
     this.mainView = mainView;
@@ -82,15 +98,15 @@ public class PlantOverviewScreen {
             """);
 
     // Placeholder for images
-//    Region placeholder = new Region();
-//    placeholder.setPrefSize(200, 200);
-//    placeholder.setStyle("""
-//            -fx-background-color: #eee;
-//            -fx-border-color: #ccc;
-//            -fx-border-radius: 4;
-//            -fx-background-radius: 4;
-//            """);
-//    card.getChildren().add(placeholder);
+    //    Region placeholder = new Region();
+    //    placeholder.setPrefSize(200, 200);
+    //    placeholder.setStyle("""
+    //            -fx-background-color: #eee;
+    //            -fx-border-color: #ccc;
+    //            -fx-border-radius: 4;
+    //            -fx-background-radius: 4;
+    //            """);
+    //    card.getChildren().add(placeholder);
 
     String uri = p.getImagePath();   // z.B. "file:/Users/.../picture.png"
     ImageView iv = null;
@@ -118,7 +134,7 @@ public class PlantOverviewScreen {
       -fx-border-color: #ccc;
       -fx-border-radius: 4;
       -fx-background-radius: 4;
-      """);
+          """);
       card.getChildren().add(placeholder);
     }
 
