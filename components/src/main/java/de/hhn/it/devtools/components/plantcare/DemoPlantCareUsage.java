@@ -4,11 +4,15 @@ import de.hhn.it.devtools.apis.plantcare.*;
 import java.util.List;
 
 /**
- * Demo application for simulating and displaying plant conditions using the
- * integrated environment and plant care services.
+ * Demo application for simulating and displaying plant conditions
+ * using the integrated environment and plant care services.
  */
 public class DemoPlantCareUsage {
 
+  /**
+   * Demo application for simulating and displaying plant conditions
+   * using the integrated environment and plant care services.
+   */
   public static void main(String[] args) {
     // --- SETUP ---
     // 1. Create the environment controller. This manages the global state.
@@ -34,7 +38,8 @@ public class DemoPlantCareUsage {
     // 6. Register plants with the service (they get their own sensors)
     plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
     plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
-    List<Plant> allPlants = List.of(tulip1, cactus1);
+
+    final List<Plant> allPlants = List.of(tulip1, cactus1);
 
     // --- START ---
     System.out.println("--- STARTZUSTAND ---");
@@ -86,16 +91,20 @@ public class DemoPlantCareUsage {
 
   /**
    * Helper method to print the global environment status.
+   *
    * @param control The DemoControlFacade instance to query for data.
    */
   public static void printEnvironmentStatus(DemoControlFacade control) {
     System.out.printf(">>> Umgebungs-Status (Stunde %02d | Wetter: %s): Temp: %.1f°C | Feucht.: %.1f%%%n",
-        control.getCurrentHour(), control.getCurrentWeather(),
-        control.getCurrentTemperature(), control.getCurrentMoisture());
+        control.getCurrentHour(),
+        control.getCurrentWeather(),
+        control.getCurrentTemperature(),
+        control.getCurrentMoisture());
   }
 
   /**
    * Helper method to print the status of all individual plants.
+   *
    * @param plants The list of plants to check.
    * @param service The service to get their conditions from.
    */
