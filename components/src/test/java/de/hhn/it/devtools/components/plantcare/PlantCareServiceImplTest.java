@@ -6,10 +6,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Mockito-freie Tests für PlantCareServiceImpl.
- * Alle Abhängigkeiten werden hier als einfache Unterklassen (Stubs) erzeugt.
- */
 class PlantCareServiceImplTest {
 
     /* ------------  minimale Sensor-Stubs ------------------------------- */
@@ -21,12 +17,22 @@ class PlantCareServiceImplTest {
         @Override public double getCurrentMoisture() { return current; }
 
         /** Simulation: gibt aktuellen Wert zurück */
-        @Override public double generateData()       { return current; }
+        @Override public double generateData() { return current; }
 
         /** wird im Test aufgerufen, setzt Wert auf 60 % */
-        @Override public void   water()              { watered = true; current = 60.0; }
+        @Override public void water() {
+            watered = true;
+            current = 60.0;
+        }
 
-        @Override public void   skipHours(int h)     { /* für diese Tests egal */ }
+        /** Methode mit Parameter überschreiben */
+        @Override
+        public void water(double idealMoisture) {
+            watered = true;
+            current = idealMoisture;
+        }
+
+        @Override public void skipHours(int h) { /* für diese Tests egal */ }
 
         /* Prüfhilfe */
         boolean wasWaterCalled() { return watered; }
@@ -37,33 +43,38 @@ class PlantCareServiceImplTest {
 
         @Override public double getCurrentTemperature() { return current; }
 
-        @Override public double generateData()          { return current; }
+        @Override public double generateData() { return current; }
 
-        @Override public void   skipHours(int h)        { /* ignorieren */ }
+        @Override public void skipHours(int h) { /* ignorieren */ }
     }
 
     /* ------------  minimaler Plant-Stub -------------------------------- */
     static final class StubPlant extends Plant {
         StubPlant(String name) {
-            // name, species (wir haben keins), drittes Argument als Leer-String
-            super(name, null, "");
+            super(name,
+                new PlantSpecies("StubSpecies",
+                    new PlantCareInstruction(0.5, 3),
+                    15.0,
+                    25.0,
+                    60.0),
+                "");
         }
     }
 
 
     /* ------------  Test-Fixtures -------------------------------------- */
-    private StubMoistureSensor    moistureSensor;
+    private StubMoistureSensor moistureSensor;
     private StubTemperatureSensor temperatureSensor;
-    private ScenarioController    scenarioController;
-    private PlantCareServiceImpl  service;
-    private StubPlant             plant;
+    private ScenarioController scenarioController;
+    private PlantCareServiceImpl service;
+    private StubPlant plant;
 
     @BeforeEach
     void setUp() {
-        moistureSensor     = new StubMoistureSensor();
-        temperatureSensor  = new StubTemperatureSensor();
-        scenarioController = new ScenarioController();          // echte Klasse
-        service            = new PlantCareServiceImpl(scenarioController);
+        moistureSensor = new StubMoistureSensor();
+        temperatureSensor = new StubTemperatureSensor();
+        scenarioController = new ScenarioController();
+        service = new PlantCareServiceImpl(scenarioController);
 
         plant = new StubPlant("Basil");
         service.registerPlant(plant, moistureSensor, temperatureSensor);
@@ -76,7 +87,7 @@ class PlantCareServiceImplTest {
         PlantCondition cond = service.getCurrentCondition(plant);
 
         assertEquals(22.0, cond.temperature(), 0.0001);
-        assertEquals(40.0, cond.moisture(),    0.0001);
+        assertEquals(40.0, cond.moisture(), 0.0001);
     }
 
     @Test
@@ -87,13 +98,11 @@ class PlantCareServiceImplTest {
         assertTrue(moistureSensor.wasWaterCalled());
 
         // Plant-Objekt hat den neuen Wert bekommen
-        assertEquals(60.0, plant.getMoistureLevel(), 0.0001);
+        assertEquals(moistureSensor.getCurrentMoisture(), plant.getMoistureLevel(), 0.0001);
     }
 
     @Test
     void simulate_updatesPlantWithGeneratedData() {
-    /* Für diesen Test ändern wir den Sensorwert manuell
-       und prüfen, ob simulate() ihn ins Plant-Objekt schreibt. */
         moistureSensor.current = 35.0;   // neuer Messwert
 
         service.simulate();

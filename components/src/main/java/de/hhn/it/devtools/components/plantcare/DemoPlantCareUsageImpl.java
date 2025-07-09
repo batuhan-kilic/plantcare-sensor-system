@@ -2,6 +2,8 @@ package de.hhn.it.devtools.components.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
 import de.hhn.it.devtools.apis.plantcare.Weather;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Concrete implementation of the DemoControlFacade interface.
@@ -14,6 +16,9 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
   private double environmentMoisture;
   private int simulatedHour;
   private Weather currentWeather;
+  private String currentDay;
+  private String currentTimeOfDay;
+  private final Map<String, Double> plantMoistureLevels = new HashMap<>();
 
   /**
    * Creates a new instance of the environment controller.
@@ -28,7 +33,9 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
    */
   @Override
   public void skipHours(int hours) {
-    if (hours == 0) return;
+    if (hours == 0) {
+      return;
+    }
     simulatedHour = (simulatedHour + hours) % 24;
     if (simulatedHour < 0) {
       simulatedHour += 24;
@@ -40,6 +47,7 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
 
   /**
    * Updates the global environment variables based on weather over a given duration.
+   *
    * @param hours   The number of hours that have passed.
    * @param weather The current weather condition during this time.
    */
@@ -48,12 +56,32 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
     double moistureChangeFactor = 0;
 
     switch (weather) {
-      case SUN:     tempChangeFactor = 1.5; moistureChangeFactor = -3.0; break;
-      case CLOUDED: tempChangeFactor = 0.3; moistureChangeFactor = -0.5; break;
-      case FOG:     tempChangeFactor = -0.2; moistureChangeFactor = 0.2; break;
-      case WIND:    tempChangeFactor = -0.5; moistureChangeFactor = -2.0; break;
-      case RAIN:    tempChangeFactor = -1.0; moistureChangeFactor = 10.0; break;
-      case SNOW:    tempChangeFactor = -3.0; moistureChangeFactor = -0.1; break;
+      case SUN:
+        tempChangeFactor = 1.5;
+        moistureChangeFactor = -3.0;
+        break;
+      case CLOUDED:
+        tempChangeFactor = 0.3;
+        moistureChangeFactor = -0.5;
+        break;
+      case FOG:
+        tempChangeFactor = -0.2;
+        moistureChangeFactor = 0.2;
+        break;
+      case WIND:
+        tempChangeFactor = -0.5;
+        moistureChangeFactor = -2.0;
+        break;
+      case RAIN:
+        tempChangeFactor = -1.0;
+        moistureChangeFactor = 10.0;
+        break;
+      case SNOW:
+        tempChangeFactor = -3.0;
+        moistureChangeFactor = -0.1;
+        break;
+      default:
+        break;
     }
 
     environmentTemperature += tempChangeFactor * hours;
@@ -94,14 +122,55 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
     }
   }
 
-  @Override public int getCurrentHour() { return simulatedHour; }
-  @Override public Weather getCurrentWeather() { return currentWeather; }
+  @Override
+  public int getCurrentHour() {
+    return simulatedHour;
+  }
 
-  @Override public double getCurrentTemperature() {
+  @Override
+  public Weather getCurrentWeather() {
+    return currentWeather;
+  }
+
+  @Override
+  public double getCurrentTemperature() {
     return Math.round(environmentTemperature * 10.0) / 10.0;
   }
 
-  @Override public double getCurrentMoisture() {
+  @Override
+  public double getCurrentMoisture() {
+    if (!plantMoistureLevels.isEmpty()) {
+      return Math.round(
+          plantMoistureLevels.values().stream()
+              .mapToDouble(Double::doubleValue)
+              .average()
+              .orElse(environmentMoisture)
+              * 10.0)
+          / 10.0;
+    }
     return Math.round(environmentMoisture * 10.0) / 10.0;
+  }
+
+  @Override
+  public void setDay(String day) {
+    this.currentDay = day;
+  }
+
+  @Override
+  public void setTimeOfDay(String timeOfDay) {
+    this.currentTimeOfDay = timeOfDay;
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void waterSpecific(String plantName) {
+    double current = plantMoistureLevels.getOrDefault(plantName, environmentMoisture);
+    current += 20.0;
+    if (current > 100.0) {
+      current = 100.0;
+    }
+    plantMoistureLevels.put(plantName, current);
   }
 }

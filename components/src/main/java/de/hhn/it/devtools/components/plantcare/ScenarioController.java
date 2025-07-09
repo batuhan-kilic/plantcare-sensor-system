@@ -2,8 +2,8 @@ package de.hhn.it.devtools.components.plantcare;
 
 /**
  * Controls the currently active environmental scenario and adjusts moisture values accordingly.
- * <p>
- * This class manages the selected {@link Scenario} and provides a method to adjust
+ *
+ * <p>This class manages the selected {@link Scenario} and provides a method to adjust
  * simulated plant moisture levels based on the active scenario's impact.
  */
 public class ScenarioController {
@@ -30,12 +30,23 @@ public class ScenarioController {
   public void setScenario(Scenario scenario) {
     this.activeScenario = scenario;
   }
+
+  /**
+   * Applies the scenario to the moisture sensor.
+   *
+   * @param sensor the moisture sensor to apply the scenario to
+   */
   public void applyScenario(MoistureSensor sensor) {
     if (activeScenario != null) {
       activeScenario.apply(sensor);
     }
   }
 
+  /**
+   * Applies the scenario to the temperature sensor.
+   *
+   * @param sensor the temperature sensor to apply the scenario to
+   */
   public void applyScenario(TemperatureSensor sensor) {
     if (activeScenario != null) {
       activeScenario.apply(sensor);

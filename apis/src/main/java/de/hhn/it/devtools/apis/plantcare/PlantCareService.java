@@ -1,11 +1,12 @@
+// File: PlantCareService.java
 package de.hhn.it.devtools.apis.plantcare;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Facade for managing and monitoring plants
  */
-
 public interface PlantCareService {
 
   /**
@@ -21,7 +22,7 @@ public interface PlantCareService {
    * Returns the simulated sensor data for a plant.
    *
    * @param plant the requested plant
-   * @return      the current condition of the plant
+   * @return the current condition of the plant
    */
   PlantCondition getCurrentCondition(Plant plant);
 
@@ -30,7 +31,7 @@ public interface PlantCareService {
    *
    * @param current the current sensor data
    * @param ideal   the ideal environmental conditions
-   * @return        true if the plant is healthy; false otherwise
+   * @return true if the plant is healthy; false otherwise
    */
   boolean isHealthy(PlantCondition current, IdealCondition ideal);
 
@@ -39,7 +40,7 @@ public interface PlantCareService {
    *
    * @param current the current sensor data
    * @param ideal   the ideal environmental conditions
-   * @return        a list of warning messages
+   * @return a list of warning messages
    */
   List<String> getWarnings(PlantCondition current, IdealCondition ideal);
 
@@ -47,7 +48,7 @@ public interface PlantCareService {
    * Returns a list of care tips for a specific plant.
    *
    * @param plant the requested plant
-   * @return      a list of plant care tips
+   * @return a list of plant care tips
    */
   List<String> getCareTips(Plant plant);
 
@@ -62,4 +63,47 @@ public interface PlantCareService {
    * @param plant Plant to be watered.
    */
   void waterPlant(Plant plant);
+
+  /**
+   * Removes a plant from monitoring.
+   *
+   * @param plant the plant to remove
+   */
+  void removePlant(Plant plant);
+
+  /**
+   * Updates the custom care instructions for a plant.
+   *
+   * @param plant        the plant to update
+   * @param instructions the new care instructions text
+   */
+  void updateCareInstructions(Plant plant, String instructions);
+
+  /**
+   * Returns all registered plants.
+   *
+   * @return a set of all plants
+   */
+  Set<Plant> getAllPlants();
+
+  /**
+   * Alias for getAllPlants() to support legacy UI code.
+   *
+   * @return a set of all plants
+   */
+  default Set<Plant> getPlants() {
+    return getAllPlants();
+  }
+
+  /**
+   * General update/tick method for service.
+   */
+  void update();
+
+  /**
+   * Returns custom care instructions inputted by the user.
+   *
+   * @return custom care instructions.
+   */
+  String getCustomCareInstructions(Plant plant);
 }

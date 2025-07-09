@@ -1,0 +1,305 @@
+package de.hhn.it.devtools.javafx.plantcare;
+
+import de.hhn.it.devtools.apis.plantcare.Plant;
+import de.hhn.it.devtools.apis.plantcare.PlantCareService;
+import de.hhn.it.devtools.apis.plantcare.PlantCondition;
+import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/**
+ * Shows the detailed view for a single plant, including status and controls.
+ */
+public class PlantDetailScreen {
+
+    private final VBox root;
+    private final PlantCareService service;
+    private final MainView mainView;
+
+    /**
+     * Constructs the detail screen for a given plant name.
+     *
+     * @param service   the plant care service
+     * @param plantName the name of the plant
+     * @param mainView  the main application view
+     */
+    public PlantDetailScreen(
+            final PlantCareService service,
+            final String plantName,
+            final MainView mainView) {
+        this.service = service;
+        this.mainView = mainView;
+
+        root = new VBox(20);
+        root.setPadding(new Insets(20));
+        root.setAlignment(Pos.TOP_CENTER);
+
+        Optional<Plant> opt = service.getAllPlants().stream()
+                .filter(p -> p.getName().equalsIgnoreCase(plantName))
+                .findFirst();
+        if (!opt.isPresent()) {
+            root.getChildren().add(new Label("Plant not found."));
+            return;
+        }
+
+        Plant plant = opt.get();
+        PlantSpecies sp = plant.getSpecies();
+        PlantCondition cur = service.getCurrentCondition(plant);
+
+        root.getChildren().addAll(
+                createHeader(plant),
+                createStatusSection(plant, sp, cur),
+                createAdviceSection(plant),
+                createIdealSection(sp),
+                createCustomInstructionsSection(plant, sp),
+                createButtonBar(plant)
+        );
+    }
+
+    private VBox createHeader(final Plant plant) {
+        Label nameLabel = new Label(plant.getName().toUpperCase());
+        nameLabel.setFont(Font.font("System", FontWeight.BOLD, 24));
+
+        Label locationLabel = new Label("Location: " + plant.getLocation());
+
+        VBox header = new VBox(5, nameLabel, locationLabel);
+        header.setAlignment(Pos.CENTER);
+        return header;
+    }
+
+    private HBox createStatusSection(
+            final Plant plant,
+            final PlantSpecies species,
+            final PlantCondition condition) {
+        Node imageNode = createImageNode(plant);
+        VBox tempBox = createLabeledIndicator(
+                String.format("Temperature:%n%.1f°C", condition.temperature()),
+                createTemperatureIndicator(
+                        condition.temperature(),
+                        species.getMinIdealTemperature(),
+                        species.getMaxIdealTemperature()));
+        VBox moistureBox = createLabeledIndicator(
+                String.format("Moisture:%n%.1f%%", condition.moisture()),
+                createIndicatorWithIdeal(
+                        condition.moisture(),
+                        species.getIdealMoisture()));
+
+        HBox metrics = new HBox(20, tempBox, moistureBox);
+        metrics.setAlignment(Pos.CENTER);
+
+        HBox status = new HBox(40, imageNode, metrics);
+        status.setAlignment(Pos.CENTER);
+        return status;
+    }
+
+    private Node createImageNode(final Plant plant) {
+        ImageView view = new ImageView();
+        String path = plant.getImagePath();
+        if (path != null && !path.isEmpty()) {
+            view.setImage(new Image(path));
+        }
+        view.setFitWidth(200);
+        view.setFitHeight(150);
+        view.setPreserveRatio(true);
+
+        if (view.getImage() != null) {
+            Rectangle clip = new Rectangle(200, 150);
+            clip.setArcWidth(10);
+            clip.setArcHeight(10);
+            view.setClip(clip);
+            return view;
+        }
+        return createPlaceholder();
+    }
+
+    private VBox createAdviceSection(final Plant plant) {
+        List<String> tips = service.getCareTips(plant);
+        String text = tips.stream().collect(Collectors.joining("\n\n"));
+
+        Label adviceLabel = new Label(text);
+        adviceLabel.setWrapText(true);
+        adviceLabel.setStyle(
+                "-fx-background-color: lightgray; -fx-padding: 10;");
+        adviceLabel.setMaxWidth(600);
+
+        return new VBox(adviceLabel);
+    }
+
+    private HBox createIdealSection(final PlantSpecies species) {
+        String tempRange = species.getMinIdealTemperature()
+                + " - "
+                + species.getMaxIdealTemperature()
+                + " °C";
+        String moisture = species.getIdealMoisture() + "%";
+        String interval = species.getCareInstruction()
+                .getWateringIntervalDays() + " days";
+
+        VBox tempCard = createInfoCard("Ideal Temperature:", tempRange);
+        VBox moistureCard = createInfoCard("Ideal Moisture:", moisture);
+        VBox intervalCard = createInfoCard(
+                "Watering Interval:", interval);
+
+        HBox ideal = new HBox(20, tempCard, moistureCard, intervalCard);
+        ideal.setAlignment(Pos.CENTER);
+        ideal.setPadding(new Insets(10));
+        ideal.setStyle("-fx-background-color: lightgray;");
+        return ideal;
+    }
+
+    private VBox createCustomInstructionsSection(
+            final Plant plant,
+            final PlantSpecies species) {
+        Label title = new Label(
+                "Care instructions for "
+                        + species.getName()
+                        + " in "
+                        + plant.getLocation());
+        title.setFont(Font.font("System", FontWeight.BOLD, 14));
+
+        TextArea textArea = new TextArea(
+                String.join(
+                        "\n\n",
+                        service.getCustomCareInstructions(plant)));
+        textArea.setWrapText(true);
+        textArea.setEditable(false);
+        textArea.setPrefRowCount(6);
+
+        VBox box = new VBox(10, title, textArea);
+        box.setPadding(new Insets(10));
+        box.setStyle("-fx-background-color: lightgray;");
+        return box;
+    }
+
+    private HBox createButtonBar(final Plant plant) {
+        Button edit = new Button("Edit Instructions");
+        edit.setOnAction(e -> openEditDialog(plant));
+
+        Button remove = new Button("Remove Plant");
+        remove.setStyle("-fx-background-color: red;");
+        remove.setOnAction(e -> {
+            service.removePlant(plant);
+            mainView.showPlantOverview();
+        });
+
+        Button back = new Button("Back");
+        back.setOnAction(e -> mainView.showPlantOverview());
+
+        HBox bar = new HBox(20, edit, remove, back);
+        bar.setAlignment(Pos.CENTER);
+        return bar;
+    }
+
+    private void openEditDialog(final Plant plant) {
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("Edit Care Instructions");
+        dialog.setHeaderText("Care instructions for " + plant.getName());
+
+        ButtonType ok = new ButtonType(
+                "OK",
+                ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(ok, ButtonType.CANCEL);
+
+        TextArea editor = new TextArea(
+                String.join(
+                        "\n\n",
+                        service.getCustomCareInstructions(plant)));
+        editor.setWrapText(true);
+        editor.setPrefRowCount(10);
+        dialog.getDialogPane().setContent(editor);
+
+        dialog.setResultConverter(
+                btn -> btn == ok ? editor.getText() : null);
+
+        Optional<String> result = dialog.showAndWait();
+        result.ifPresent(text -> {
+            service.updateCareInstructions(plant, text);
+            mainView.showPlantDetail(plant.getName());
+        });
+    }
+
+    private VBox createLabeledIndicator(
+            final String labelText,
+            final Circle indicator) {
+        Label label = new Label(labelText);
+        label.setFont(Font.font("System", FontWeight.NORMAL, 12));
+        VBox box = new VBox(5, indicator, label);
+        box.setAlignment(Pos.CENTER);
+        return box;
+    }
+
+    private Circle createTemperatureIndicator(
+            final double value,
+            final double idealLow,
+            final double idealHigh) {
+        double tolerance = 2.0; // ±2°C tolerance
+        Color color;
+        if (value < idealLow - tolerance || value > idealHigh + tolerance) {
+            color = Color.RED;
+        } else {
+            color = Color.GREEN;
+        }
+        Circle c = new Circle(12, color);
+        c.setStroke(Color.BLACK);
+        return c;
+    }
+
+    private Circle createIndicatorWithIdeal(
+            final double value,
+            final double ideal) {
+        double tol = 10.0;
+        Color color = (value < ideal - tol || value > ideal + tol)
+                ? Color.RED
+                : Color.GREEN;
+        Circle c = new Circle(12, color);
+        c.setStroke(Color.BLACK);
+        return c;
+    }
+
+    private VBox createInfoCard(
+            final String title,
+            final String value) {
+        Label titleLabel = new Label(title);
+        Label valueLabel = new Label(value);
+
+        VBox card = new VBox(5, titleLabel, valueLabel);
+        card.setAlignment(Pos.CENTER);
+        card.setStyle("-fx-background-color: gray; -fx-padding: 10;");
+        return card;
+    }
+
+    private Rectangle createPlaceholder() {
+        Rectangle placeholder = new Rectangle(200, 150, Color.LIGHTGRAY);
+        placeholder.setArcWidth(10);
+        placeholder.setArcHeight(10);
+        return placeholder;
+    }
+
+    /**
+     * Returns the root node of the detail screen.
+     *
+     * @return the root VBox containing all UI elements
+     */
+    public VBox getView() {
+        return root;
+    }
+}

@@ -8,6 +8,8 @@ public class Plant {
   private final PlantSpecies species;
   private double moistureLevel;
   private String location;
+  private String imagePath;
+  private String customInstructions;
 
   /**
    * Constructs a new Plant with the given name, species, and location.
@@ -60,7 +62,6 @@ public class Plant {
   public void setMoistureLevel(double level) {
     this.moistureLevel = Math.max(0, Math.min(100, level));
   }
-
   /**
    * Gets the location of the plant.
    *
@@ -77,5 +78,21 @@ public class Plant {
    */
   public boolean needsWatering() {
     return moistureLevel < species.getCareInstruction().getMinMoisture();
+  }
+
+  public void setImagePath(String imagePath) {
+    this.imagePath = imagePath;
+  }
+
+  public void setCustomInstructions(String instructions) {
+    this.customInstructions = instructions;
+  }
+
+  public String getCustomInstructions() {
+    return customInstructions;
+  }
+
+  public String getImagePath() {
+    return imagePath;
   }
 }

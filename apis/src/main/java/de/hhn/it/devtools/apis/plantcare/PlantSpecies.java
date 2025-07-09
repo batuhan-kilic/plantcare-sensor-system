@@ -58,4 +58,12 @@ public class PlantSpecies {
   public double getIdealMoisture() {
     return idealMoisture;
   }
+
+  /**
+   * Überschreibt toString, damit in der UI (ComboBox) der Pflanzenname angezeigt wird.
+   */
+  @Override
+  public String toString() {
+    return name;
+  }
 }

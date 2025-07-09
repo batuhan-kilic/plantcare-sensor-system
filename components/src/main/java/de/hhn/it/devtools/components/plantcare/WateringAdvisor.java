@@ -13,7 +13,7 @@ public class WateringAdvisor {
    *
    * @param plant the plant to check
    * @return {@code true} if the plant's current moisture level is below the
-   * minimum moisture threshold; {@code false} otherwise
+   *        minimum moisture threshold; {@code false} otherwise
    */
   public boolean shouldWater(Plant plant) {
     double current = plant.getMoistureLevel();

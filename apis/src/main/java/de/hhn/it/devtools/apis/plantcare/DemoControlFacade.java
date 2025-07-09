@@ -24,6 +24,13 @@ public interface DemoControlFacade {
   void water();
 
   /**
+   * Waters a specific plant by name.
+   *
+   * @param plantName the name of the plant to water
+   */
+  void waterSpecific(String plantName);
+
+  /**
    * Returns the current hour of the simulation.
    *
    * @return current simulated hour (0–23)
@@ -50,4 +57,18 @@ public interface DemoControlFacade {
    * @return The current Weather enum value.
    */
   Weather getCurrentWeather();
+
+  /**
+   * Sets the current day of the week in the simulation.
+   *
+   * @param day the day of the week, e.g., "Montag", "Dienstag", etc.
+   */
+  void setDay(String day);
+
+  /**
+   * Sets the time of day in the simulation.
+   *
+   * @param timeOfDay one of "Morgens", "Mittags", or "Abends"
+   */
+  void setTimeOfDay(String timeOfDay);
 }
