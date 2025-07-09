@@ -1,7 +1,10 @@
 package de.hhn.it.devtools.components.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.Plant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Manages the historical moisture sensor data for individual plants.

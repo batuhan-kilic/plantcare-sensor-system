@@ -5,8 +5,8 @@ import java.util.TimerTask;
 
 /**
  * Manages simulation time by triggering a periodic action.
- * <p>
- * In the context of the plant care simulation, this class is used to simulate
+ *
+ * <p>In the context of the plant care simulation, this class is used to simulate
  * the passing of time, where each tick represents one simulated day.
  */
 public class TimeManager {
@@ -14,8 +14,8 @@ public class TimeManager {
 
   /**
    * Starts the simulation timer.
-   * <p>
-   * The provided {@code onTick} action will be executed once every second,
+   *
+   * <p>The provided {@code onTick} action will be executed once every second,
    * representing the passage of one simulated day per real-time second.
    *
    * @param onTick the action to perform on each simulation tick

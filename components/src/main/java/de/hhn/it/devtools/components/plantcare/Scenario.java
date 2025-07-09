@@ -2,8 +2,8 @@ package de.hhn.it.devtools.components.plantcare;
 
 /**
  * Enum representing various environmental scenarios that affect plant moisture levels.
- * <p>
- * Each scenario simulates a specific environmental condition with a corresponding
+ *
+ * <p>Each scenario simulates a specific environmental condition with a corresponding
  * moisture delta value that can be used to adjust plant sensor behavior in the simulation.
  */
 public enum Scenario {
@@ -41,7 +41,7 @@ public enum Scenario {
    * Constructs a new scenario with a display name and moisture delta value.
    *
    * @param displayName   human-readable name for the scenario
-   * @param moistureDelta change in moisture caused by this scenario (positive = drying, negative = moistening)
+   * @param moistureDelta moisture change caused by scenario (positive=drying, negative=moistening)
    */
   Scenario(String displayName, double moistureDelta) {
     this.displayName = displayName;
