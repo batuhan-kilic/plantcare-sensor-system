@@ -95,7 +95,8 @@ public class DemoPlantCareUsage {
    * @param control The DemoControlFacade instance to query for data.
    */
   public static void printEnvironmentStatus(DemoControlFacade control) {
-    System.out.printf(">>> Umgebungs-Status (Stunde %02d | Wetter: %s): Temp: %.1f°C | Feucht.: %.1f%%%n",
+    System.out.printf(">>> Umgebungs-Status (Stunde %02d | Wetter: %s)"
+            + ": Temp: %.1f°C | Feucht.: %.1f%%%n",
         control.getCurrentHour(),
         control.getCurrentWeather(),
         control.getCurrentTemperature(),
@@ -110,7 +111,8 @@ public class DemoPlantCareUsage {
    */
   public static void printAllPlantStatus(List<Plant> plants, PlantCareService service) {
     for (Plant plant : plants) {
-      System.out.println("\n  ==== " + plant.getName() + " am Standort " + plant.getLocation() + " ====");
+      System.out.println("\n  ==== " + plant.getName()
+          + " am Standort " + plant.getLocation() + " ====");
       PlantCondition current = service.getCurrentCondition(plant);
 
       PlantSpecies species = plant.getSpecies();
