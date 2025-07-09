@@ -1,10 +1,21 @@
-// File: PlantCareServiceImpl.java
 package de.hhn.it.devtools.components.plantcare;
 
-import de.hhn.it.devtools.apis.plantcare.*;
+import de.hhn.it.devtools.apis.plantcare.IdealCondition;
+import de.hhn.it.devtools.apis.plantcare.Plant;
+import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
+import de.hhn.it.devtools.apis.plantcare.PlantCareService;
+import de.hhn.it.devtools.apis.plantcare.PlantCondition;
+import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
+import de.hhn.it.devtools.apis.plantcare.Sensor;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * Implementation of the {@link PlantCareService} interface.
@@ -90,13 +101,15 @@ public class PlantCareServiceImpl implements PlantCareService {
           tips.add("Water the plant.");
           break;
         case "Soil moisture is too high.":
-          tips.add("Soil is too moist. Avoid overwatering.");
+          tips.add("Soil is too moist. "
+              + "Avoid overwatering.");
           break;
         case "Temperature is too low.":
           tips.add("Move the plant to a warmer location.");
           break;
         case "Temperature is too high.":
-          tips.add("Move the plant to a cooler location.");
+          tips.add("Move the plant to "
+              + "a cooler location.");
           break;
         default:
           break;
@@ -105,11 +118,13 @@ public class PlantCareServiceImpl implements PlantCareService {
 
     PlantCareInstruction instructions = plant.getSpecies().getCareInstruction();
     long wateringInterval = instructions.getWateringIntervalDays();
-    long daysSinceLastWatering = ChronoUnit.DAYS.between(managedPlant.lastWatered, LocalDateTime.now());
+    long daysSinceLastWatering =
+        ChronoUnit.DAYS.between(managedPlant.lastWatered, LocalDateTime.now());
 
     if (daysSinceLastWatering >= wateringInterval) {
       tips.add(String.format(
-          "It's been %d days since the last watering (recommended: %d days). Consider checking the moisture.",
+          "It's been %d days since the last watering "
+              + "(recommended: %d days). Consider checking the moisture.",
           daysSinceLastWatering, wateringInterval
       ));
     }
@@ -177,7 +192,9 @@ public class PlantCareServiceImpl implements PlantCareService {
     simulate();
   }
 
-  /** Lookup a managed plant or throw if missing */
+  /**
+   * Lookup a managed plant or throw if missing.
+   */
   private ManagedPlant getManagedPlantOrThrow(Plant plant) {
     ManagedPlant mp = managedPlants.get(plant);
     if (mp == null) {
@@ -186,12 +203,14 @@ public class PlantCareServiceImpl implements PlantCareService {
     return mp;
   }
 
-  /** Parse ideal condition from species */
+  /**
+   * Parse ideal condition from species.
+   */
   private IdealCondition parseIdealCondition(PlantSpecies sp) {
     return new IdealCondition(
-            sp.getMinIdealTemperature(),
-            sp.getMaxIdealTemperature(),
-            sp.getIdealMoisture()
+        sp.getMinIdealTemperature(),
+        sp.getMaxIdealTemperature(),
+        sp.getIdealMoisture()
     );
   }
 

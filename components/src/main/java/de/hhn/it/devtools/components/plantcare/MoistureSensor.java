@@ -5,16 +5,20 @@ import java.time.LocalDateTime;
 import java.util.Random;
 
 /**
- * MoistureSensor simulates a soil moisture sensor that provides an hourly reading between 0% (completely dry) and 100% (saturated).
+ * MoistureSensor simulates a soil moisture sensor that provides an hourly
+ * reading between 0% (completely dry) and 100% (saturated).
  * Each invocation of generateData() represents one hour in the simulation.
  *
  * <ul>
- *    The moisture level decreases according to a configurable base evaporation rate plus a time-of-day dependent component (sinusoidal: greatest water loss at midday, least at night).
+ *    The moisture level decreases according to a configurable base evaporation rate
+ *    plus a time-of-day dependent component
+ *    (sinusoidal: greatest water loss at midday, least at night).
  *    To make the readings more realistic, a small random noise component is added.
- *    The constructor allows adjusting initial moisture, base evaporation, daily amplitude, noise magnitude, and random source for various scenarios.
+ *    The constructor allows adjusting initial moisture, base evaporation, daily amplitude,
+ *    noise magnitude, and random source for various scenarios.
  * </ul>
- * <p>
- * For our use case: simple default constructor.
+ *
+ * <p>For our use case: simple default constructor.
  */
 public class MoistureSensor implements Sensor {
 

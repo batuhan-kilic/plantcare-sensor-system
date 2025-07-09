@@ -15,8 +15,8 @@ import java.util.Random;
  *   Through the constructor, the mean value, amplitude, and noise level can be
  *   easily adjusted for different scenarios.
  * </ul>
- * <p>
- * For our use case: default constructor for an indoor environment.
+ *
+ * <p>For our use case: default constructor for an indoor environment.
  */
 public class TemperatureSensor implements Sensor {
   private double averageTemperature;
@@ -98,7 +98,7 @@ public class TemperatureSensor implements Sensor {
    * @return the timestamp of the last reading
    */
   @Override
-  public LocalDateTime getLastTimestamp(){
+  public LocalDateTime getLastTimestamp() {
     return lastTimestamp;
   }
 
