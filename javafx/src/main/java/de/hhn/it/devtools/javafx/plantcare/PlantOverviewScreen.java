@@ -111,20 +111,42 @@ public class PlantOverviewScreen {
 
     String uri = p.getImagePath();
     ImageView iv = null;
+
     if (uri != null && !uri.isBlank()) {
-      String resource = uri.startsWith("/") ? uri : "/" + uri;
-      URL url = getClass().getResource(resource);
-      if (url != null) {
-        Image img = new Image(url.toExternalForm(), 200, 200, false, true);
-        if (!img.isError()) {
-          iv = new ImageView(img);
-          iv.setFitWidth(200);
-          iv.setFitHeight(200);
-          iv.setPreserveRatio(false);
-          iv.setSmooth(true);
+      Image img = null;
+      try {
+        img = new Image(uri, 200, 200, false, true);
+        if (img.isError()) {
+          img = null;
+        }
+      } catch (Exception ignored) {
+        img = null;
+      }
+
+      if (img == null) {
+        String resource = uri.startsWith("/") ? uri : "/" + uri;
+        URL url = getClass().getResource(resource);
+        if (url != null) {
+          try {
+            Image cpImg = new Image(url.toExternalForm(), 200, 200, false, true);
+            if (!cpImg.isError()) {
+              img = cpImg;
+            }
+          } catch (Exception ignored) {
+            // ignored
+          }
         }
       }
+
+      if (img != null) {
+        iv = new ImageView(img);
+        iv.setFitWidth(200);
+        iv.setFitHeight(200);
+        iv.setPreserveRatio(false);
+        iv.setSmooth(true);
+      }
     }
+
 
     if (iv != null) {
       card.getChildren().add(iv);
