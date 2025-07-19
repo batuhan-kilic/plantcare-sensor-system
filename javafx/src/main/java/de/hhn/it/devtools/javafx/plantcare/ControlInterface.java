@@ -1,36 +1,21 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
-import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
-import de.hhn.it.devtools.apis.plantcare.Plant;
-import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
-import de.hhn.it.devtools.apis.plantcare.PlantCareService;
-import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
-import de.hhn.it.devtools.apis.plantcare.Weather;
+import de.hhn.it.devtools.apis.plantcare.*;
 import de.hhn.it.devtools.components.plantcare.MoistureSensor;
 import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
-import java.util.ArrayList;
-import java.util.List;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.Slider;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.VBox;
-
-import java.util.Arrays;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
 import javafx.util.StringConverter;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * ControlInterface is the GUI panel that allows users to interact with the plant care system.
- * It provides controls for selecting a plant, setting environmental parameters (day, time, weather),
- * and triggering actions such as watering the selected plant or resetting the simulation.
  */
 public class ControlInterface {
 
@@ -42,16 +27,9 @@ public class ControlInterface {
   private final Slider daySlider;
   private final Slider timeOfDaySlider;
   private final Slider weatherSlider;
-
   private final ComboBox<Plant> plantSelector;
+  private final VBox warningBox = new VBox();
 
-  /**
-   * Constructs a ControlInterface instance.
-   *
-   * @param demoControlFacade the facade to control demo environment variables like day and weather
-   * @param plantCareService  the service managing plant data and actions
-   * @param mainView          the main view to update after interactions
-   */
   public ControlInterface(DemoControlFacade demoControlFacade, PlantCareService plantCareService,
                           MainView mainView) {
     this.demoControlFacade = demoControlFacade;
@@ -65,7 +43,6 @@ public class ControlInterface {
     Label title = new Label("Control Panel");
     title.setStyle("-fx-font-size: 30px; -fx-font-weight: bold;");
 
-    // Add image below the title
     Image image = new Image("plantcare/ControlInterface.png");
     ImageView imageView = new ImageView(image);
     imageView.setFitWidth(280);
@@ -73,19 +50,17 @@ public class ControlInterface {
 
     daySlider = new Slider(0, 6, 0);
     daySlider.setMajorTickUnit(1);
-    daySlider.setMinorTickCount(0);
     daySlider.setSnapToTicks(true);
     daySlider.setShowTickMarks(true);
     daySlider.setShowTickLabels(true);
     Label[] dayLabelsArr = {
-        new Label("Monday"), new Label("Tuesday"), new Label("Wednesday"),
-        new Label("Thursday"), new Label("Friday"), new Label("Saturday"), new Label("Sunday")
+            new Label("Monday"), new Label("Tuesday"), new Label("Wednesday"),
+            new Label("Thursday"), new Label("Friday"), new Label("Saturday"), new Label("Sunday")
     };
-    javafx.scene.layout.HBox dayLabels = new javafx.scene.layout.HBox(10, dayLabelsArr);
+    HBox dayLabels = new HBox(10, dayLabelsArr);
     VBox dayBox = new VBox(5, new Label("Weekday:"), daySlider, dayLabels);
     daySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
-      String[] days =
-          {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+      String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
       demoControlFacade.setDay(days[newVal.intValue()]);
       plantCareService.simulate();
       refreshCurrentScreen();
@@ -93,21 +68,19 @@ public class ControlInterface {
 
     timeOfDaySlider = new Slider(0, 2, 0);
     timeOfDaySlider.setMajorTickUnit(1);
-    timeOfDaySlider.setMinorTickCount(0);
     timeOfDaySlider.setSnapToTicks(true);
     timeOfDaySlider.setShowTickMarks(true);
     timeOfDaySlider.setShowTickLabels(true);
 
     Label[] timeLabelsArr = {
-        new Label("Morning        "),
-        new Label("    Evening          "),
-        new Label("      Night")
+            new Label("Morning        "),
+            new Label("    Evening          "),
+            new Label("      Night")
     };
 
     HBox timeLabels = new HBox();
     timeLabels.setAlignment(Pos.CENTER);
     timeLabels.setSpacing(0);
-
     for (Label lbl : timeLabelsArr) {
       lbl.setMaxWidth(Double.MAX_VALUE);
       lbl.setAlignment(Pos.CENTER);
@@ -115,12 +88,7 @@ public class ControlInterface {
       timeLabels.getChildren().add(lbl);
     }
 
-    VBox timeBox = new VBox(5,
-        new Label("Time of Day:"),
-        timeOfDaySlider,
-        timeLabels
-    );
-
+    VBox timeBox = new VBox(5, new Label("Time of Day:"), timeOfDaySlider, timeLabels);
     timeOfDaySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
       String[] times = {"Morning", "Evening", "Night"};
       demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
@@ -130,25 +98,23 @@ public class ControlInterface {
 
     weatherSlider = new Slider(0, 5, 2);
     weatherSlider.setMajorTickUnit(1);
-    weatherSlider.setMinorTickCount(0);
     weatherSlider.setSnapToTicks(true);
     weatherSlider.setShowTickMarks(true);
     weatherSlider.setShowTickLabels(true);
 
     Label[] weatherLabelsArr = {
-        new Label("Cloudy"),
-        new Label("Raining"),
-        new Label("Foggy"),
-        new Label("Sunny"),
-        new Label("Windy"),
-        new Label("Snowing")
+            new Label("Cloudy"),
+            new Label("Raining"),
+            new Label("Foggy"),
+            new Label("Sunny"),
+            new Label("Windy"),
+            new Label("Snowing")
     };
 
     HBox weatherLabels = new HBox();
     weatherLabels.setPadding(new Insets(0, 5, 0, 5));
     weatherLabels.setAlignment(Pos.CENTER);
     weatherLabels.setSpacing(0);
-
     for (Label lbl : weatherLabelsArr) {
       HBox.setHgrow(lbl, Priority.ALWAYS);
       lbl.setMaxWidth(Double.MAX_VALUE);
@@ -156,12 +122,7 @@ public class ControlInterface {
       weatherLabels.getChildren().add(lbl);
     }
 
-    VBox weatherBox = new VBox(5,
-        new Label("Weather:"),
-        weatherSlider,
-        weatherLabels
-    );
-
+    VBox weatherBox = new VBox(5, new Label("Weather:"), weatherSlider, weatherLabels);
     weatherSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
       int index = newVal.intValue();
       Weather[] weathers = Weather.values();
@@ -170,9 +131,7 @@ public class ControlInterface {
       }
     });
 
-    plantSelector = new ComboBox<>(
-        FXCollections.observableArrayList(plantCareService.getPlants())
-    );
+    plantSelector = new ComboBox<>(FXCollections.observableArrayList(plantCareService.getPlants()));
     plantSelector.setPromptText("Select Plant");
     plantSelector.setConverter(new StringConverter<>() {
       @Override
@@ -201,9 +160,7 @@ public class ControlInterface {
     Button resetButton = new Button("Reset Simulation");
     resetButton.setOnAction(e -> {
       demoControlFacade.reset();
-
       List<Plant> all = new ArrayList<>(plantCareService.getAllPlants());
-
       for (Plant p : all) {
         plantCareService.removePlant(p);
       }
@@ -218,7 +175,7 @@ public class ControlInterface {
 
       plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
       plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
-      
+
       tulip1.setImagePath("plantcare/tulip.png");
       cactus1.setImagePath("plantcare/cactus.png");
 
@@ -231,35 +188,48 @@ public class ControlInterface {
       mainView.showPlantOverview();
     });
 
-    root.getChildren()
-        .addAll(title, imageView, dayBox, timeBox, weatherBox, plantSelector, waterButton,
-            resetButton);
+    Label warningTitle = new Label("⚠️ Warnungen");
+    warningTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 14;");
+    warningBox.setSpacing(5);
+
+    root.getChildren().addAll(
+            title, imageView, dayBox, timeBox, weatherBox,
+            plantSelector, waterButton, resetButton,
+            warningTitle, warningBox
+    );
+
     refreshPlants();
   }
 
-  /**
-   * Returns the root VBox that contains all control elements.
-   *
-   * @return the main container VBox for the control interface
-   */
   public VBox getView() {
     return root;
   }
 
-  /**
-   * Refreshes the list of plants in the plant selector ComboBox.
-   */
   public void refreshPlants() {
     plantSelector.getItems().setAll(plantCareService.getPlants());
   }
 
-  public void refreshCurrentScreen(){
+  public void refreshCurrentScreen() {
     MainView.ScreenType screen = mainView.getCurrentScreen();
-    switch(screen){
+    switch (screen) {
       case OVERVIEW -> mainView.showPlantOverview();
       case ADDPLANT -> mainView.showAddPlantForm();
       case DETAILS -> mainView.showPlantDetail(mainView.getLastPlant());
       default -> mainView.showPlantOverview();
+    }
+
+    // Zeige passende Szenario-Popups bei kritischen Zuständen
+    ConditionWarningPopupHelper.showWarnings(new ArrayList<>(plantCareService.getPlants()), plantCareService);
+  }
+
+  public void updateWarnings(List<String> warnings) {
+    warningBox.getChildren().clear();
+    if (warnings.isEmpty()) {
+      warningBox.getChildren().add(new Label("✅ Alle Pflanzen sind gesund."));
+    } else {
+      for (String warning : warnings) {
+        warningBox.getChildren().add(new Label(warning));
+      }
     }
   }
 }
