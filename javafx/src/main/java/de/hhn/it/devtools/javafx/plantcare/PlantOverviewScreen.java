@@ -63,9 +63,9 @@ public class PlantOverviewScreen {
     root.getChildren().add(header);
 
     plantGrid = new TilePane();
-    plantGrid.setHgap(20);
-    plantGrid.setVgap(20);
-    plantGrid.setPadding(new Insets(10));
+    plantGrid.setHgap(16);
+    plantGrid.setVgap(16);
+    plantGrid.setPadding(new Insets(8));
     plantGrid.setPrefColumns(3);
 
     ScrollPane scroll = new ScrollPane(plantGrid);
@@ -90,7 +90,7 @@ public class PlantOverviewScreen {
     VBox card = new VBox(8);
     card.setPadding(new Insets(10));
     card.setAlignment(Pos.TOP_CENTER);
-    card.setPrefWidth(220);
+    card.setPrefWidth(200);
     card.setStyle("""
             -fx-background-color: white;
             -fx-border-color: lightgray;
@@ -115,7 +115,7 @@ public class PlantOverviewScreen {
     if (uri != null && !uri.isBlank()) {
       Image img = null;
       try {
-        img = new Image(uri, 200, 200, false, true);
+        img = new Image(uri, 140, 140, false, true);
         if (img.isError()) {
           img = null;
         }
@@ -128,7 +128,7 @@ public class PlantOverviewScreen {
         URL url = getClass().getResource(resource);
         if (url != null) {
           try {
-            Image cpImg = new Image(url.toExternalForm(), 200, 200, false, true);
+            Image cpImg = new Image(url.toExternalForm(), 140, 140, false, true);
             if (!cpImg.isError()) {
               img = cpImg;
             }
@@ -140,8 +140,8 @@ public class PlantOverviewScreen {
 
       if (img != null) {
         iv = new ImageView(img);
-        iv.setFitWidth(200);
-        iv.setFitHeight(200);
+        iv.setFitWidth(140);
+        iv.setFitHeight(140);
         iv.setPreserveRatio(false);
         iv.setSmooth(true);
       }
@@ -152,7 +152,7 @@ public class PlantOverviewScreen {
       card.getChildren().add(iv);
     } else {
       Region placeholder = new Region();
-      placeholder.setPrefSize(200, 200);
+      placeholder.setPrefSize(140, 140);
       placeholder.setStyle("""
       -fx-background-color: #eee;
       -fx-border-color: #ccc;
@@ -163,7 +163,7 @@ public class PlantOverviewScreen {
     }
 
     Label nameLabel    = new Label(p.getName());
-    nameLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+    nameLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
     Label speciesLabel = new Label(p.getSpecies().getName());
     speciesLabel.setStyle("-fx-text-fill: #666;");
     Label locLabel     = new Label(p.getLocation());
@@ -174,7 +174,7 @@ public class PlantOverviewScreen {
     ProgressBar bar = new ProgressBar(moisture / 100.0);
     bar.setPrefWidth(200);
     Label barLabel = new Label("Feuchtigkeit: " + String.format("%.0f%%", moisture));
-    barLabel.setStyle("-fx-font-size: 12px;");
+    barLabel.setStyle("-fx-font-size: 10px;");
     card.getChildren().addAll(bar, barLabel);
 
     card.setOnMouseClicked(evt -> mainView.showPlantDetail(p.getName()));

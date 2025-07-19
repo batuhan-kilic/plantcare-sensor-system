@@ -75,8 +75,8 @@ public class ControlInterface {
       if (iconUrl != null) {
         Image image = new Image(iconUrl.toExternalForm());
         imageView = new ImageView(image);
-        imageView.setFitWidth(280);
-        imageView.setFitHeight(250);
+        imageView.setFitWidth(240);
+        imageView.setFitHeight(160);
         root.getChildren().add(imageView);
       } else {
         System.err.println("ControlInterface.png not found on classpath; skipping header image.");
@@ -230,8 +230,17 @@ public class ControlInterface {
       Plant tulip1 = new Plant("Tulip 1", tulip, "Window");
       Plant cactus1 = new Plant("Cactus 1", cactus, "Shelf");
 
-      plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
-      plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
+      MoistureSensor tuilipMoistureSensor = new MoistureSensor();
+      MoistureSensor cactusMoistureSensor = new MoistureSensor();
+
+      plantCareService.registerPlant(tulip1, tuilipMoistureSensor, new TemperatureSensor());
+      plantCareService.registerPlant(cactus1, cactusMoistureSensor, new TemperatureSensor());
+
+      tulip1.setMoistureLevel(60.0);
+      cactus1.setMoistureLevel(30.0);
+
+      tuilipMoistureSensor.setCurrentMoisture(60.0);
+      cactusMoistureSensor.setCurrentMoisture(30.0);
       
       tulip1.setImagePath("plantcare/tulip.png");
       cactus1.setImagePath("plantcare/cactus.png");
