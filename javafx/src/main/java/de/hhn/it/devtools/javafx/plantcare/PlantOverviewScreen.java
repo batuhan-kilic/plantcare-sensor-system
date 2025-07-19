@@ -3,6 +3,7 @@ package de.hhn.it.devtools.javafx.plantcare;
 import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import java.io.File;
+import java.net.URL;
 import java.util.Set;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -108,19 +109,20 @@ public class PlantOverviewScreen {
     //            """);
     //    card.getChildren().add(placeholder);
 
-    String uri = p.getImagePath();   // z.B. "file:/Users/.../picture.png"
+    String uri = p.getImagePath();
     ImageView iv = null;
-
     if (uri != null && !uri.isBlank()) {
-      Image img = new Image(uri, 200, 200, false, true);
-      if (!img.isError()) {
-        iv = new ImageView(img);
-        iv.setFitWidth(200);
-        iv.setFitHeight(200);
-        iv.setPreserveRatio(false);
-        iv.setSmooth(true);
-      } else {
-        System.err.println("Fehler beim Laden: " + img.getException());
+      String resource = uri.startsWith("/") ? uri : "/" + uri;
+      URL url = getClass().getResource(resource);
+      if (url != null) {
+        Image img = new Image(url.toExternalForm(), 200, 200, false, true);
+        if (!img.isError()) {
+          iv = new ImageView(img);
+          iv.setFitWidth(200);
+          iv.setFitHeight(200);
+          iv.setPreserveRatio(false);
+          iv.setSmooth(true);
+        }
       }
     }
 

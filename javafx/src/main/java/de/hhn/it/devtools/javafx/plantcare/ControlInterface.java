@@ -8,6 +8,7 @@ import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
 import de.hhn.it.devtools.apis.plantcare.Weather;
 import de.hhn.it.devtools.components.plantcare.MoistureSensor;
 import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.collections.FXCollections;
@@ -65,11 +66,24 @@ public class ControlInterface {
     Label title = new Label("Control Panel");
     title.setStyle("-fx-font-size: 30px; -fx-font-weight: bold;");
 
+    root.getChildren().add(title);
+
     // Add image below the title
-    Image image = new Image("plantcare/ControlInterface.png");
-    ImageView imageView = new ImageView(image);
-    imageView.setFitWidth(280);
-    imageView.setFitHeight(250);
+    ImageView imageView = null;
+    try{
+      URL iconUrl = getClass().getResource("/plantcare/ControlInterface.png");
+      if (iconUrl != null) {
+        Image image = new Image(iconUrl.toExternalForm());
+        imageView = new ImageView(image);
+        imageView.setFitWidth(280);
+        imageView.setFitHeight(250);
+        root.getChildren().add(imageView);
+      } else {
+        System.err.println("ControlInterface.png not found on classpath; skipping header image.");
+      }
+    } catch (Exception e) {
+      System.err.println("Failed to load ControlInterface.png: " + e.getMessage());
+    }
 
     daySlider = new Slider(0, 6, 0);
     daySlider.setMajorTickUnit(1);
@@ -232,7 +246,7 @@ public class ControlInterface {
     });
 
     root.getChildren()
-        .addAll(title, imageView, dayBox, timeBox, weatherBox, plantSelector, waterButton,
+        .addAll(dayBox, timeBox, weatherBox, plantSelector, waterButton,
             resetButton);
     refreshPlants();
   }

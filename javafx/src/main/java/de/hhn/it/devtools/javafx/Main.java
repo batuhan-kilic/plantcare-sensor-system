@@ -1,6 +1,7 @@
 package de.hhn.it.devtools.javafx;
 
 import de.hhn.it.devtools.javafx.controllers.Controller;
+import de.hhn.it.devtools.javafx.controllers.PlantCareController;
 import de.hhn.it.devtools.javafx.controllers.RootController;
 import de.hhn.it.devtools.javafx.parts.PartialApp;
 
@@ -57,6 +58,10 @@ public class Main extends Application {
 
     addModule("CoffeeMakerService");
     addModule("Template");
+
+    // This is for the PlantCare app, as it doesn't use a fxml file.
+    PlantCareController pc = new PlantCareController();
+    addModule(new PartialApp("PlantCare", pc, pc.getView()));
   }
 
   @Override
