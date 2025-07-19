@@ -4,6 +4,7 @@ import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import de.hhn.it.devtools.apis.plantcare.PlantCondition;
 import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
+import java.net.URL;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -115,8 +116,15 @@ public class PlantDetailScreen {
     private Node createImageNode(final Plant plant) {
         ImageView view = new ImageView();
         String path = plant.getImagePath();
-        if (path != null && !path.isEmpty()) {
-            view.setImage(new Image(path));
+        if (path != null && !path.isBlank()) {
+            String resource = path.startsWith("/") ? path : "/" + path;
+            URL url = getClass().getResource(resource);
+            if (url != null) {
+                Image img = new Image(url.toExternalForm());
+                if (!img.isError()) {
+                    view.setImage(img);
+                }
+            }
         }
         view.setFitWidth(200);
         view.setFitHeight(150);
