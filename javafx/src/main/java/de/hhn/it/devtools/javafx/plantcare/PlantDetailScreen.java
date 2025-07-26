@@ -259,7 +259,7 @@ public class PlantDetailScreen {
             final double value,
             final double idealLow,
             final double idealHigh) {
-        double tolerance = 2.0; // ±2°C tolerance
+        double tolerance = 3.0; // ±3°C tolerance
         Color color;
         if (value < idealLow - tolerance || value > idealHigh + tolerance) {
             color = Color.RED;
