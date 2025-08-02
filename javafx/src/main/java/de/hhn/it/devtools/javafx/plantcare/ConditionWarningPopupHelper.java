@@ -79,7 +79,7 @@ public class ConditionWarningPopupHelper {
         }
 
         // Critical alert for temperature dropping below -60°
-        if (temp <= -60.0 && maxTemperature <= -60.0) {
+        if (temp <= -60.0 && minTemperature <= -60.0) {
             return "CRITICAL! Your plant is about to experience the ice age!";
         }
 
