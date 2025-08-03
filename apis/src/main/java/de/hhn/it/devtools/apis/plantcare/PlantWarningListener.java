@@ -1,7 +1,5 @@
-// Datei: src/main/java/de/hhn/it/devtools/components/plantcare/PlantWarningListener.java
-package de.hhn.it.devtools.components.plantcare;
+package de.hhn.it.devtools.apis.plantcare;
 
-import de.hhn.it.devtools.apis.plantcare.Plant;
 import java.util.List;
 
 /**
