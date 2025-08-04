@@ -1,6 +1,7 @@
 package de.hhn.it.devtools.apis.plantcare;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -123,5 +124,7 @@ public interface PlantCareService {
    */
   void registerPlantWarningListener(PlantWarningListener listener);
 
-  List<String> generateAlertMessages(PlantCondition c, IdealCondition ideal);
+//  List<String> generateAlertMessages(PlantCondition c, IdealCondition ideal);
+
+  Optional<AlertType> generateAlertType(PlantCondition c, IdealCondition ideal);
 }

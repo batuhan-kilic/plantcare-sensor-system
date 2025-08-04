@@ -1,5 +1,6 @@
 package de.hhn.it.devtools.components.plantcare;
 
+import de.hhn.it.devtools.apis.plantcare.AlertType;
 import de.hhn.it.devtools.apis.plantcare.IdealCondition;
 import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
@@ -16,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,8 +27,9 @@ import org.slf4j.LoggerFactory;
  * Manages plants and their associated sensors, and simulates their environment.
  */
 public class PlantCareServiceImpl implements PlantCareService {
-
   private static final Logger log = LoggerFactory.getLogger(PlantCareServiceImpl.class);
+
+  private final Map<Plant, AlertType> lastAlertStates = new HashMap<>();
 
   /**
    * Helper class that bundles sensors for a specific plant.
@@ -180,11 +183,24 @@ public class PlantCareServiceImpl implements PlantCareService {
       PlantCondition currentCondition = getCurrentCondition(plant);
       IdealCondition ideal = parseIdealCondition(plant.getSpecies());
 
-      List<String> alertMessages = generateAlertMessages(currentCondition, ideal);
+      Optional<AlertType> newAlertTypeOpt = generateAlertType(currentCondition, ideal);
+      AlertType newAlertType = newAlertTypeOpt.orElse(null);
 
-      if (!alertMessages.isEmpty()) {
+      AlertType lastAlertType = lastAlertStates.get(plant);
+
+      if (newAlertType != lastAlertType) {
+        if (newAlertType == null) {
+          lastAlertStates.remove(plant);
+        } else {
+          lastAlertStates.put(plant, newAlertType);
+        }
+
+        List<String> messagesForListener = newAlertTypeOpt
+            .map(alertType -> List.of(alertType.getMessage()))
+            .orElse(Collections.emptyList());
+
         for (PlantWarningListener listener : warningListeners) {
-          listener.onWarning(plant, alertMessages);
+          listener.onWarning(plant, messagesForListener);
         }
       }
     }
@@ -269,31 +285,61 @@ public class PlantCareServiceImpl implements PlantCareService {
     return plant.getCustomInstructions();
   }
 
+//  OUTDATED
+//  @Override
+//  public List<String> generateAlertMessages(PlantCondition c, IdealCondition ideal) {
+//    List<String> messages = new ArrayList<>();
+//    double temp = c.temperature();
+//    double moisture = c.moisture();
+//
+//    double minTemperature = ideal.minTemperature();
+//    double maxTemperature = ideal.maxTemperature();
+//    double idealMoisture = ideal.idealMoisture();
+//
+//    if (moisture <= 1.0 && idealMoisture != 0.0) {
+//      messages.add("CRITICAL! Your plant is about to be dryer than a desert!");
+//    }
+//    if (moisture >= 99.0 && idealMoisture != 100.0) {
+//      messages.add("CRITICAL! Did you plant your plant in the ocean?");
+//    }
+//    if (temp <= -60.0 && minTemperature <= -60.0) {
+//      messages.add("CRITICAL! Your plant is about to experience the ice age!");
+//    }
+//    if (temp >= maxTemperature && moisture <= (idealMoisture - 15.0)) {
+//      messages.add("Cactus Mode Activated – Water your plant before it revolts!");
+//    }
+//    if (moisture >= (idealMoisture + 15.0)) {
+//      messages.add("You’re drowning me! Not all plants are water lilies!");
+//    }
+//    return messages;
+//  }
+
+  /**
+   * Determines the current AlertType based on plant conditions.
+   * Returns an optional that remains empty if condition isn't critical
+   *
+   * @return Optional that contains an AlertType or null
+   */
   @Override
-  public List<String> generateAlertMessages(PlantCondition c, IdealCondition ideal) {
-    List<String> messages = new ArrayList<>();
+  public Optional<AlertType> generateAlertType(PlantCondition c, IdealCondition ideal) {
     double temp = c.temperature();
     double moisture = c.moisture();
-
     double minTemperature = ideal.minTemperature();
     double maxTemperature = ideal.maxTemperature();
     double idealMoisture = ideal.idealMoisture();
 
     if (moisture <= 1.0 && idealMoisture != 0.0) {
-      messages.add("CRITICAL! Your plant is about to be dryer than a desert!");
+      return Optional.of(AlertType.TOO_DRY);
+    } else if (moisture >= 99.0 && idealMoisture != 100.0) {
+      return Optional.of(AlertType.DROWNING);
+    } else if (temp <= -60.0 && minTemperature <= -60.0) {
+      return Optional.of(AlertType.ICE_AGE);
+    } else if (temp >= maxTemperature && moisture <= (idealMoisture - 15.0)) {
+      return Optional.of(AlertType.CACTUS_MODE);
+    } else if (moisture >= (idealMoisture + 15.0)) {
+      return Optional.of(AlertType.TSUNAMI_TUESDAY);
     }
-    if (moisture >= 99.0 && idealMoisture != 100.0) {
-      messages.add("CRITICAL! Did you plant your plant in the ocean?");
-    }
-    if (temp <= -60.0 && minTemperature <= -60.0) {
-      messages.add("CRITICAL! Your plant is about to experience the ice age!");
-    }
-    if (temp >= maxTemperature && moisture <= (idealMoisture - 15.0)) {
-      messages.add("Cactus Mode Activated – Water your plant before it revolts!");
-    }
-    if (moisture >= (idealMoisture + 15.0)) {
-      messages.add("You’re drowning me! Not all plants are water lilies!");
-    }
-    return messages;
+
+    return Optional.empty();
   }
 }
