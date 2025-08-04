@@ -48,7 +48,7 @@ public class MainView {
 
     Scene scene = new Scene(root, 1200, 800);
     primaryStage.setScene(scene);
-    primaryStage.setTitle("Smart Plant Care System");
+    primaryStage.setTitle("PlantCare App");
     primaryStage.show();
   }
 
@@ -110,6 +110,9 @@ public class MainView {
       case DETAILS -> showPlantDetail(getLastPlant());
       default -> showPlantOverview();
     }
+
+    controlInterface.refreshPlants();
+    currentScreen = screen;
   }
 
   public String getLastPlant() {

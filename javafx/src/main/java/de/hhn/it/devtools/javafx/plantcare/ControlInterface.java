@@ -1,27 +1,22 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
+import de.hhn.it.devtools.apis.plantcare.IdealCondition;
 import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
+import de.hhn.it.devtools.apis.plantcare.PlantCondition;
 import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
-import de.hhn.it.devtools.apis.plantcare.PlantWarningListener;
 import de.hhn.it.devtools.apis.plantcare.Weather;
 import de.hhn.it.devtools.components.plantcare.MoistureSensor;
 import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
-import java.net.URL;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javafx.application.Platform;
 import javafx.collections.FXCollections;
-import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -30,8 +25,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.util.StringConverter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,14 +34,11 @@ import org.slf4j.LoggerFactory;
  * ControlInterface is the GUI panel that allows users to interact with the plant care system.
  * It provides controls for selecting a plant, setting environmental parameters (day, time, weather),
  * and triggering actions such as watering the selected plant or resetting the simulation.
- * This class now implements the PlantWarningListener interface to receive warnings
+ * This class implements the PlantWarningListener interface to receive warnings
  * directly from the PlantCareService, decoupling UI updates from the simulation logic.
- * The simulation logic is now run asynchronously to prevent blocking the UI thread.
- * This version correctly handles UI updates and displays warning pop-ups only
- * when the warning state for a plant changes. All pop-up and warning messages are in English.
- * The warning display is now more compact and uses a ScrollPane to prevent content from being cut off.
+ * The simulation logic runs asynchronously to prevent blocking the UI thread.
  */
-public class ControlInterface implements PlantWarningListener {
+public class ControlInterface {
 
   private static final Logger log = LoggerFactory.getLogger(ControlInterface.class);
 
@@ -62,10 +52,8 @@ public class ControlInterface implements PlantWarningListener {
   private final Slider weatherSlider;
 
   private final ComboBox<Plant> plantSelector;
-  private final VBox warningBox = new VBox();
+  private final VBox warningBox = new VBox(5);
 
-  // Stores the last list of warnings for each plant to prevent constant pop-ups for the same issue.
-  private final Map<Plant, List<String>> lastWarningsMap = new HashMap<>();
 
   /**
    * Constructs a ControlInterface instance.
@@ -79,8 +67,6 @@ public class ControlInterface implements PlantWarningListener {
     this.demoControlFacade = demoControlFacade;
     this.plantCareService = plantCareService;
     this.mainView = mainView;
-    // Register this class as a listener for plant warnings
-    this.plantCareService.registerPlantWarningListener(this);
 
     root = new VBox(15);
     root.setPadding(new Insets(20));
@@ -107,7 +93,8 @@ public class ControlInterface implements PlantWarningListener {
       String[] days =
           {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
       demoControlFacade.setDay(days[newVal.intValue()]);
-      runSimulationAsync(); // Call async simulation
+      plantCareService.update();
+      mainView.refreshCurrentScreen();
     });
 
     timeOfDaySlider = new Slider(0, 2, 0);
@@ -143,7 +130,8 @@ public class ControlInterface implements PlantWarningListener {
     timeOfDaySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
       String[] times = {"Morning", "Evening", "Night"};
       demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
-      runSimulationAsync(); // Call async simulation
+      plantCareService.update();
+      mainView.refreshCurrentScreen();
     });
 
     weatherSlider = new Slider(0, 5, 2);
@@ -185,7 +173,8 @@ public class ControlInterface implements PlantWarningListener {
       Weather[] weathers = Weather.values();
       if (index >= 0 && index < weathers.length) {
         demoControlFacade.setWeather(weathers[index]);
-        runSimulationAsync(); // Call async simulation
+        plantCareService.update();
+        mainView.refreshCurrentScreen();
       }
     });
 
@@ -209,30 +198,27 @@ public class ControlInterface implements PlantWarningListener {
     waterButton.setOnAction(e -> {
       Plant selected = plantSelector.getValue();
       if (selected != null) {
-        // Run watering logic in a task to avoid blocking the UI
-        new Thread(() -> {
-          if (selected.needsWatering()) {
-            plantCareService.waterPlant(selected);
-          } else {
-            plantCareService.waterPlantTo(selected, (int) (selected.getMoistureLevel() + 20));
-          }
-          // After watering, run the simulation
-          runSimulationAsync();
-        }).start();
+        if (selected.needsWatering()) {
+          plantCareService.waterPlant(selected);
+        } else {
+          plantCareService.waterPlantTo(selected, (int) (selected.getMoistureLevel() + 20));
+        }
+        plantCareService.update();
+        mainView.refreshCurrentScreen();
       } else {
-        new Alert(AlertType.WARNING, "Please select a plant.").showAndWait();
+        new Alert(Alert.AlertType.WARNING, "Please select a plant.").showAndWait();
       }
     });
 
     Button resetButton = new Button("Reset Simulation");
     resetButton.setOnAction(e -> {
-      // It's fine to run this on the UI thread as it's not a long-running task
       demoControlFacade.reset();
+
       List<Plant> all = new ArrayList<>(plantCareService.getAllPlants());
+
       for (Plant p : all) {
         plantCareService.removePlant(p);
       }
-      lastWarningsMap.clear();
 
       PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
       PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
@@ -261,26 +247,26 @@ public class ControlInterface implements PlantWarningListener {
       timeOfDaySlider.setValue(0);
       weatherSlider.setValue(2);
 
-      runSimulationAsync(); // Call async simulation after reset
-      refreshPlants(); // This is okay, as it updates the ComboBox, not the whole screen
+      plantCareService.update();
+      mainView.refreshCurrentScreen();
+      refreshPlants();
       mainView.showPlantOverview();
     });
 
+
     Label warningTitle = new Label("Warnings");
     warningTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 14;");
-    warningBox.setSpacing(5);
 
-    // Create a ScrollPane to contain the warnings for a more compact view
-    ScrollPane warningScrollPane = new ScrollPane();
-    warningScrollPane.setContent(warningBox);
+    ScrollPane warningScrollPane = new ScrollPane(warningBox);
     warningScrollPane.setFitToWidth(true);
-    warningScrollPane.setPrefHeight(100); // Fixed height for a compact look
+    warningScrollPane.setPrefHeight(100);
     warningScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
     root.getChildren()
         .addAll(dayBox, timeBox, weatherBox, plantSelector, waterButton,
             resetButton, warningTitle, warningScrollPane); // Use the ScrollPane here
     refreshPlants();
+    updateWarningsDisplay();
   }
 
   /**
@@ -294,99 +280,47 @@ public class ControlInterface implements PlantWarningListener {
 
   /**
    * Refreshes the list of plants in the plant selector ComboBox.
-   * This is a targeted UI update and is acceptable.
    */
   public void refreshPlants() {
     plantSelector.getItems().setAll(plantCareService.getPlants());
   }
 
   /**
-   * This method is called by the service to provide updated warnings.
-   * It's the new, decoupled way to update the warning box in the UI.
-   * It now also shows a popup for warnings, but only when the warning state changes.
-   *
-   * @param plant the plant for which the warnings are generated
-   * @param warnings the list of warning text lines
+   * Updates the display of non-critical care warnings in the control panel.
+   * This method is called whenever the UI is refreshed.
    */
-  @Override
-  public void onWarning(Plant plant, List<String> warnings) {
-    // Use Platform.runLater to ensure UI updates happen on the JavaFX Application Thread
-    Platform.runLater(() -> {
-      // Get the last warnings for this specific plant, defaulting to an empty list
-      List<String> lastWarningsForPlant = lastWarningsMap.getOrDefault(plant, Collections.emptyList());
-
-      // Check if the warnings for this plant have changed
-      boolean warningsChanged = !lastWarningsForPlant.equals(warnings);
-
-      // Only show a popup if the warnings have changed and there are actual warnings
-      if (warningsChanged && !warnings.isEmpty()) {
-        showWarningPopup(plant, warnings);
-      }
-
-      // Update the warnings in our map for this specific plant
-      lastWarningsMap.put(plant, new ArrayList<>(warnings));
-
-      // Refresh the entire warning box in the UI based on all plants
-      refreshWarningBox();
-
-      // Refresh the main view
-      mainView.refreshCurrentScreen();
-    });
-  }
-
-  /**
-   * Refreshes the warning box in the UI by iterating through the warnings of all
-   * registered plants. The display is now more compact.
-   */
-  private void refreshWarningBox() {
+  public void updateWarningsDisplay() {
     warningBox.getChildren().clear();
-    boolean allHealthy = true;
-    for (Map.Entry<Plant, List<String>> entry : lastWarningsMap.entrySet()) {
-      if (!entry.getValue().isEmpty()) {
-        allHealthy = false;
-        // Build a single, compact string for all warnings for this plant
-        String plantName = entry.getKey().getName();
-        String compactWarnings = String.join(", ", entry.getValue());
+    boolean hasWarnings = false;
 
-        Label warningLabel = new Label("Warnings for " + plantName + ": " + compactWarnings);
-        warningLabel.setStyle("-fx-text-fill: #e85f5f; -fx-font-weight: bold;"); // Add some styling
-        warningLabel.setWrapText(true); // Allow text to wrap if necessary
-        warningBox.getChildren().add(warningLabel);
+    for (Plant plant : plantCareService.getAllPlants()) {
+      PlantCondition current = plantCareService.getCurrentCondition(plant);
+      PlantSpecies species = plant.getSpecies();
+      IdealCondition ideal = new IdealCondition(
+          species.getMinIdealTemperature(),
+          species.getMaxIdealTemperature(),
+          species.getIdealMoisture()
+      );
+
+      // Hier rufen wir die korrekte Methode für Pflegetipps auf!
+      List<String> warnings = plantCareService.getWarnings(current, ideal);
+
+      if (!warnings.isEmpty()) {
+        hasWarnings = true;
+        Label plantLabel = new Label(plant.getName() + ":");
+        plantLabel.setStyle("-fx-font-weight: bold;");
+        warningBox.getChildren().add(plantLabel);
+
+        for (String warning : warnings) {
+          Label warningLabel = new Label("  • " + warning);
+          warningLabel.setWrapText(true);
+          warningBox.getChildren().add(warningLabel);
+        }
       }
     }
-    if (allHealthy) {
-      Label healthyLabel = new Label("All plants are healthy.");
-      warningBox.getChildren().add(healthyLabel);
+
+    if (!hasWarnings) {
+      warningBox.getChildren().add(new Label("All plants are healthy."));
     }
-  }
-
-  /**
-   * Shows an Alert popup for a specific plant's warnings.
-   *
-   * @param plant The plant with warnings.
-   * @param warnings The list of warnings.
-   */
-  private void showWarningPopup(Plant plant, List<String> warnings) {
-    Alert alert = new Alert(AlertType.WARNING);
-    alert.setTitle("Plant Warning for " + plant.getName());
-    alert.setHeaderText(null);
-    alert.setContentText(String.join("\n", warnings));
-    alert.showAndWait();
-  }
-
-
-  /**
-   * Runs the simulation asynchronously in a background thread.
-   * This prevents the UI from freezing and allows for instant updates.
-   */
-  private void runSimulationAsync() {
-    Task<Void> simulationTask = new Task<>() {
-      @Override
-      protected Void call() {
-        plantCareService.simulate();
-        return null;
-      }
-    };
-    new Thread(simulationTask).start();
   }
 }

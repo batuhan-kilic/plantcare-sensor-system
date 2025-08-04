@@ -10,70 +10,70 @@ import java.util.Set;
 public interface PlantCareService {
 
   /**
-   * Registers a plant and its associated sensors with the service.
+   * Registers a plant for monitoring.
    *
-   * @param plant       the plant to register
-   * @param moisture    the moisture sensor for the plant
-   * @param temperature the temperature sensor for the plant
+   * @param plant       the plant to monitor
+   * @param moisture    configuration for the moisture sensor
+   * @param temperature configuration for the temperature sensor
    */
   void registerPlant(Plant plant, Sensor moisture, Sensor temperature);
 
   /**
-   * Retrieves the current environmental conditions for a specific plant.
+   * Returns the simulated sensor data for a plant.
    *
-   * @param plant the plant to check
-   * @return the current conditions (temperature and moisture)
+   * @param plant the requested plant
+   * @return the current condition of the plant
    */
   PlantCondition getCurrentCondition(Plant plant);
 
   /**
-   * Checks if the plant's current condition is within its ideal range.
+   * Checks whether the condition falls within the ideal ranges.
    *
-   * @param current the current condition
-   * @param ideal   the ideal condition range for the plant species
-   * @return true if healthy, false otherwise
+   * @param current the current sensor data
+   * @param ideal   the ideal environmental conditions
+   * @return true if the plant is healthy; false otherwise
    */
   boolean isHealthy(PlantCondition current, IdealCondition ideal);
 
   /**
-   * Generates a list of warning messages for a plant based on its current and ideal conditions.
+   * Returns a list of warning messages when values are outside the ideal ranges.
    *
-   * @param current the current condition
-   * @param ideal   the ideal condition range
-   * @return a list of warning strings
+   * @param current the current sensor data
+   * @param ideal   the ideal environmental conditions
+   * @return a list of warning messages
    */
   List<String> getWarnings(PlantCondition current, IdealCondition ideal);
 
   /**
-   * Generates a list of care tips for a plant based on its current condition and last watering time.
+   * Returns a list of care tips for a specific plant.
    *
-   * @param plant the plant to generate tips for
-   * @return a list of care tips strings
+   * @param plant the requested plant
+   * @return a list of plant care tips
    */
   List<String> getCareTips(Plant plant);
 
   /**
-   * Simulates the passage of time and applies environmental changes to all plants.
+   * Simulates the passing of one hour.
    */
   void simulate();
 
   /**
-   * Waters a specific plant, setting its moisture level to its ideal level.
+   * Simulates watering a plant to its ideal value.
    *
-   * @param plant the plant to water
+   * @param plant Plant to be watered.
    */
   void waterPlant(Plant plant);
 
   /**
-   * Waters a specific plant to a specific moisture value.
+   * Simulates watering a plant to a fixed amount.
    *
-   * @param plant the plant to water
-   * @param value the target moisture level
+   * @param plant Plant to be watered.
+   * @param value Amount to be watered to.
    */
   void waterPlantTo(Plant plant, Integer value);
 
   /**
-   * Removes a plant from the service.
+   * Removes a plant from monitoring.
    *
    * @param plant the plant to remove
    */
@@ -83,14 +83,14 @@ public interface PlantCareService {
    * Updates the custom care instructions for a plant.
    *
    * @param plant        the plant to update
-   * @param instructions the new custom instructions
+   * @param instructions the new care instructions text
    */
   void updateCareInstructions(Plant plant, String instructions);
 
   /**
-   * Retrieves all plants managed by the service.
+   * Returns all registered plants.
    *
-   * @return a set of all managed plants
+   * @return a set of all plants
    */
   Set<Plant> getAllPlants();
 
@@ -104,15 +104,14 @@ public interface PlantCareService {
   }
 
   /**
-   * Alias for simulate() for compatibility.
+   * General update/tick method for service.
    */
   void update();
 
   /**
-   * Gets the custom care instructions for a specific plant.
+   * Returns custom care instructions inputted by the user.
    *
-   * @param plant the plant to get instructions for
-   * @return the custom instructions string
+   * @return custom care instructions.
    */
   String getCustomCareInstructions(Plant plant);
 
@@ -123,4 +122,6 @@ public interface PlantCareService {
    * @param listener the listener to register
    */
   void registerPlantWarningListener(PlantWarningListener listener);
+
+  List<String> generateAlertMessages(PlantCondition c, IdealCondition ideal);
 }

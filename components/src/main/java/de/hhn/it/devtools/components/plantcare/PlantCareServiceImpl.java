@@ -23,8 +23,6 @@ import org.slf4j.LoggerFactory;
 /**
  * Implementation of the {@link PlantCareService} interface.
  * Manages plants and their associated sensors, and simulates their environment.
- * Now generates additional warnings for critical moisture levels (0% and 100%)
- * and includes humorous English messages for all warnings.
  */
 public class PlantCareServiceImpl implements PlantCareService {
 
@@ -86,9 +84,7 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Generates a list of warning messages for a plant based on its moisture level.
-   * This version includes specific warnings for 0% (death) and 100% (drowning) moisture,
-   * along with humorous English messages for all warnings.
+   * Generates a list of warning messages to give the user care instructions.
    *
    * @param current the current condition
    * @param ideal   the ideal condition range
@@ -97,29 +93,22 @@ public class PlantCareServiceImpl implements PlantCareService {
   @Override
   public List<String> getWarnings(PlantCondition current, IdealCondition ideal) {
     List<String> warnings = new ArrayList<>();
-
-    // Check for critical moisture levels first with funny messages
-    if (current.moisture() <= 0.0) {
-      warnings.add("The plant has departed to the great garden in the sky. RIP.");
-      return warnings;
-    } else if (current.moisture() >= 100.0) {
-      warnings.add("Careful, this plant is drowning! It's like a fish out of water... or water in a fish.");
-      return warnings;
+    // Das ist die ursprüngliche, korrekte Logik für die Pflegetipps.
+    if (current.temperature() < ideal.minTemperature()) {
+      warnings.add("Temperature is too low.");
+    } else if (current.temperature() > ideal.maxTemperature()) {
+      warnings.add("Temperature is too high.");
     }
-
-    // Check for non-critical moisture levels with funny messages
     if (current.moisture() < ideal.idealMoisture() - 10) {
-      warnings.add("This plant is a bit thirsty. Maybe it's time for a drink?");
+      warnings.add("Soil moisture is too low.");
     } else if (current.moisture() > ideal.idealMoisture() + 10) {
-      warnings.add("Whoa! This plant is getting a little too soggy. Back away from the watering can!");
+      warnings.add("Soil moisture is too high.");
     }
-
     return warnings;
   }
 
   /**
-   * Generates a list of care tips for a plant based on its current condition and last watering time.
-   * The care tips now reflect the new English warnings.
+   * Generates a list of care tips for a plant based on its current condition.
    *
    * @param plant the plant to generate tips for
    * @return a list of care tips strings
@@ -134,17 +123,19 @@ public class PlantCareServiceImpl implements PlantCareService {
 
     for (String warning : warnings) {
       switch (warning) {
-        case "This plant is a bit thirsty. Maybe it's time for a drink?":
-          tips.add("Give the plant a good watering.");
+        case "Soil moisture is too low.":
+          tips.add("Water the plant.");
           break;
-        case "Whoa! This plant is getting a little too soggy. Back away from the watering can!":
-          tips.add("Let the soil dry out a bit. Step away from the watering can.");
+        case "Soil moisture is too high.":
+          tips.add("Soil is too moist. "
+              + "Avoid overwatering.");
           break;
-        case "The plant has departed to the great garden in the sky. RIP.":
-          tips.add("It's too late. Maybe a new plant would be a good idea?");
+        case "Temperature is too low.":
+          tips.add("Move the plant to a warmer location.");
           break;
-        case "Careful, this plant is drowning! It's like a fish out of water... or water in a fish.":
-          tips.add("Stop watering immediately! Try to let the soil drain and dry out.");
+        case "Temperature is too high.":
+          tips.add("Move the plant to "
+              + "a cooler location.");
           break;
         default:
           break;
@@ -174,7 +165,9 @@ public class PlantCareServiceImpl implements PlantCareService {
   @Override
   public void simulate() {
     for (Map.Entry<Plant, ManagedPlant> entry : managedPlants.entrySet()) {
+      Plant plant = entry.getKey();
       ManagedPlant mp = entry.getValue();
+
       scenarioController.applyScenario(mp.moistureSensor);
       scenarioController.applyScenario(mp.temperatureSensor);
 
@@ -184,11 +177,15 @@ public class PlantCareServiceImpl implements PlantCareService {
 
       mp.temperatureSensor.generateData();
 
-      // Check for warnings and notify listeners
-      Plant plant = entry.getKey();
-      List<String> warnings = getWarnings(getCurrentCondition(plant), parseIdealCondition(plant.getSpecies()));
-      for (PlantWarningListener listener : warningListeners) {
-        listener.onWarning(plant, warnings);
+      PlantCondition currentCondition = getCurrentCondition(plant);
+      IdealCondition ideal = parseIdealCondition(plant.getSpecies());
+
+      List<String> alertMessages = generateAlertMessages(currentCondition, ideal);
+
+      if (!alertMessages.isEmpty()) {
+        for (PlantWarningListener listener : warningListeners) {
+          listener.onWarning(plant, alertMessages);
+        }
       }
     }
   }
@@ -270,5 +267,33 @@ public class PlantCareServiceImpl implements PlantCareService {
   @Override
   public String getCustomCareInstructions(Plant plant) {
     return plant.getCustomInstructions();
+  }
+
+  @Override
+  public List<String> generateAlertMessages(PlantCondition c, IdealCondition ideal) {
+    List<String> messages = new ArrayList<>();
+    double temp = c.temperature();
+    double moisture = c.moisture();
+
+    double minTemperature = ideal.minTemperature();
+    double maxTemperature = ideal.maxTemperature();
+    double idealMoisture = ideal.idealMoisture();
+
+    if (moisture <= 1.0 && idealMoisture != 0.0) {
+      messages.add("CRITICAL! Your plant is about to be dryer than a desert!");
+    }
+    if (moisture >= 99.0 && idealMoisture != 100.0) {
+      messages.add("CRITICAL! Did you plant your plant in the ocean?");
+    }
+    if (temp <= -60.0 && minTemperature <= -60.0) {
+      messages.add("CRITICAL! Your plant is about to experience the ice age!");
+    }
+    if (temp >= maxTemperature && moisture <= (idealMoisture - 15.0)) {
+      messages.add("Cactus Mode Activated – Water your plant before it revolts!");
+    }
+    if (moisture >= (idealMoisture + 15.0)) {
+      messages.add("You’re drowning me! Not all plants are water lilies!");
+    }
+    return messages;
   }
 }

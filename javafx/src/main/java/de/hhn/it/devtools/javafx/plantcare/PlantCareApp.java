@@ -10,38 +10,39 @@ import javafx.stage.Stage;
  */
 public class PlantCareApp extends Application {
 
-    @Override
-    public void start(Stage primaryStage) {
-        DemoControlFacade demoControl = new DemoPlantCareUsageImpl();
-        ScenarioController scenarioController = new ScenarioController();
-        PlantCareService plantCareService = new PlantCareServiceImpl(scenarioController);
+  @Override
+  public void start(Stage primaryStage) {
+    DemoControlFacade demoControl = new DemoPlantCareUsageImpl();
+    ScenarioController scenarioController = new ScenarioController();
+    PlantCareService plantCareService = new PlantCareServiceImpl(scenarioController);
+    plantCareService.registerPlantWarningListener(new ConditionWarningPopupHelper());
 
-      // Zwei Demo-Pflanzen anlegen
-      PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
-      PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
-      PlantSpecies tulip = new PlantSpecies("Tulip", tulipCare, 15.0, 25.0, 60.0);
-      PlantSpecies cactus = new PlantSpecies("Cactus", cactusCare, 20.0, 35.0, 30.0);
+    // Zwei Demo-Pflanzen anlegen
+    PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
+    PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
+    PlantSpecies tulip = new PlantSpecies("Tulip", tulipCare, 15.0, 25.0, 60.0);
+    PlantSpecies cactus = new PlantSpecies("Cactus", cactusCare, 20.0, 35.0, 30.0);
 
-      Plant tulip1 = new Plant("Tulip 1", tulip, "Window");
-      Plant cactus1 = new Plant("Cactus 1", cactus, "Shelf");
+    Plant tulip1 = new Plant("Tulip 1", tulip, "Window");
+    Plant cactus1 = new Plant("Cactus 1", cactus, "Shelf");
 
-      MoistureSensor tuilipMoistureSensor = new MoistureSensor();
-      MoistureSensor cactusMoistureSensor = new MoistureSensor();
+    MoistureSensor tuilipMoistureSensor = new MoistureSensor();
+    MoistureSensor cactusMoistureSensor = new MoistureSensor();
 
-      plantCareService.registerPlant(tulip1, tuilipMoistureSensor, new TemperatureSensor());
-      plantCareService.registerPlant(cactus1, cactusMoistureSensor, new TemperatureSensor());
+    plantCareService.registerPlant(tulip1, tuilipMoistureSensor, new TemperatureSensor());
+    plantCareService.registerPlant(cactus1, cactusMoistureSensor, new TemperatureSensor());
 
-      tulip1.setMoistureLevel(60.0);
-      cactus1.setMoistureLevel(30.0);
+    tulip1.setMoistureLevel(60.0);
+    cactus1.setMoistureLevel(30.0);
 
-      tuilipMoistureSensor.setCurrentMoisture(60.0);
-      cactusMoistureSensor.setCurrentMoisture(30.0);
+    tuilipMoistureSensor.setCurrentMoisture(60.0);
+    cactusMoistureSensor.setCurrentMoisture(30.0);
 
-      tulip1.setImagePath("plantcare/tulip.png");
-      cactus1.setImagePath("plantcare/cactus.png");
+    tulip1.setImagePath("plantcare/tulip.png");
+    cactus1.setImagePath("plantcare/cactus.png");
 
-      tulip1.setCustomInstructions("No Special Instructions.");
-      cactus1.setCustomInstructions("Don't take the Cactus outside! It's very sensitive to water.");
+    tulip1.setCustomInstructions("No Special Instructions.");
+    cactus1.setCustomInstructions("Don't take the Cactus outside! It's very sensitive to water.");
 
     new MainView(primaryStage, demoControl, plantCareService);
   }

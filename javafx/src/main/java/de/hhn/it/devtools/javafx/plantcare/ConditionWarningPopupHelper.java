@@ -2,47 +2,71 @@ package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
-import de.hhn.it.devtools.apis.plantcare.PlantConditionListener;
+import de.hhn.it.devtools.apis.plantcare.PlantWarningListener;
 import de.hhn.it.devtools.components.plantcare.PlantConditionMonitoringService;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 
-public class ConditionWarningPopupHelper implements PlantConditionListener {
+public class ConditionWarningPopupHelper implements PlantWarningListener {
 
-  private static final Map<String, AlertRecord> lastAlerts = new HashMap<>();
-  private static final long ALERT_DELAY_MS = 7500;
+  private static final long ALERT_COOLDOWN_MS = 10000;
 
-  private record AlertRecord(String message, long timestamp) {}
+  private record AlertRecord(List<String> warnings, long timestamp) {}
 
+  private final Map<String, AlertRecord> lastAlerts = new HashMap<>();
+
+  /**
+   * This method is called by the PlantCareService whenever a plant's condition
+   * might have triggered an alert.
+   *
+   * @param plant    the plant that is affected
+   * @param warnings the list of generated alert messages for the plant
+   */
   @Override
-  public void onConditionAlert(Plant plant, String message) {
-    long now = System.currentTimeMillis();
+  public void onWarning(Plant plant, List<String> warnings) {
     String plantId = plant.getName();
+    long now = System.currentTimeMillis();
 
     AlertRecord previous = lastAlerts.get(plantId);
-    boolean shouldAlert = previous == null || !previous.message().equals(message)
-        || (now - previous.timestamp()) > ALERT_DELAY_MS;
 
-    if (shouldAlert) {
-      lastAlerts.put(plantId, new AlertRecord(message, now));
-      String title = "⚠ " + plant.getName() + " Alert";
+    if (previous == null) {
+      if (!warnings.isEmpty()) {
+        lastAlerts.put(plantId, new AlertRecord(warnings, now));
+        showPopup(plant, warnings);
+      }
+    }
 
-      Platform.runLater(() -> {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        alert.show();
-      });
+    boolean hasNewContent = !previous.warnings().equals(warnings);
+    boolean cooldownElapsed = (now - previous.timestamp()) > ALERT_COOLDOWN_MS;
+
+    if (hasNewContent || cooldownElapsed) {
+      lastAlerts.put(plantId, new AlertRecord(warnings, now));
+
+      if (!warnings.isEmpty()) {
+        showPopup(plant, warnings);
+      }
     }
   }
-  public static void showWarnings(List<Plant> plants, PlantCareService service) {
-    ConditionWarningPopupHelper popupHelper = new ConditionWarningPopupHelper();
-    PlantConditionMonitoringService monitoringService = new PlantConditionMonitoringService(service);
-    monitoringService.addListener(popupHelper);
-    monitoringService.checkPlantConditions(plants);
+
+  /**
+   * Helper method to display the alert pop-up on the JavaFX Application Thread.
+   *
+   * @param plant    The plant the alert is for.
+   * @param warnings The messages to display.
+   */
+  private void showPopup(Plant plant, List<String> warnings) {
+    Platform.runLater(() -> {
+      Alert alert = new Alert(Alert.AlertType.WARNING);
+      alert.setTitle("⚠ " + plant.getName() + " Alert");
+      alert.setHeaderText("Alert for " + plant.getName());
+
+      alert.setContentText(String.join("\n", warnings));
+
+      alert.show();
+    });
   }
 }
