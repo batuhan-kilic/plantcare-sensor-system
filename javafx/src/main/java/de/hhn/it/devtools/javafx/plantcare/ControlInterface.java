@@ -1,5 +1,6 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
+import de.hhn.it.devtools.apis.plantcare.CareWarningType;
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
 import de.hhn.it.devtools.apis.plantcare.IdealCondition;
 import de.hhn.it.devtools.apis.plantcare.Plant;
@@ -302,8 +303,7 @@ public class ControlInterface {
           species.getIdealMoisture()
       );
 
-      // Hier rufen wir die korrekte Methode für Pflegetipps auf!
-      List<String> warnings = plantCareService.getWarnings(current, ideal);
+      List<CareWarningType> warnings = plantCareService.getWarnings(current, ideal);
 
       if (!warnings.isEmpty()) {
         hasWarnings = true;
@@ -311,8 +311,8 @@ public class ControlInterface {
         plantLabel.setStyle("-fx-font-weight: bold;");
         warningBox.getChildren().add(plantLabel);
 
-        for (String warning : warnings) {
-          Label warningLabel = new Label("  • " + warning);
+        for (CareWarningType warning : warnings) {
+          Label warningLabel = new Label("  • " + warning.getWarningMessage());
           warningLabel.setWrapText(true);
           warningBox.getChildren().add(warningLabel);
         }

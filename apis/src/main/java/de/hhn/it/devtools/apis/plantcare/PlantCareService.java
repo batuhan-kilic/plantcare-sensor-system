@@ -37,13 +37,13 @@ public interface PlantCareService {
   boolean isHealthy(PlantCondition current, IdealCondition ideal);
 
   /**
-   * Returns a list of warning messages when values are outside the ideal ranges.
+   * Generates a list of care tips/warnings for a plant.
    *
-   * @param current the current sensor data
-   * @param ideal   the ideal environmental conditions
-   * @return a list of warning messages
+   * @param current the current condition
+   * @param ideal   the ideal condition range
+   * @return a list of CareWarningType enums representing the issues
    */
-  List<String> getWarnings(PlantCondition current, IdealCondition ideal);
+  List<CareWarningType> getWarnings(PlantCondition current, IdealCondition ideal);
 
   /**
    * Returns a list of care tips for a specific plant.
