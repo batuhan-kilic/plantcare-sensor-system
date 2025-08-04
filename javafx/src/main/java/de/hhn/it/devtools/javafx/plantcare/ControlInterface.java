@@ -26,6 +26,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -45,6 +46,7 @@ import org.slf4j.LoggerFactory;
  * The simulation logic is now run asynchronously to prevent blocking the UI thread.
  * This version correctly handles UI updates and displays warning pop-ups only
  * when the warning state for a plant changes. All pop-up and warning messages are in English.
+ * The warning display is now more compact and uses a ScrollPane to prevent content from being cut off.
  */
 public class ControlInterface implements PlantWarningListener {
 
@@ -88,23 +90,6 @@ public class ControlInterface implements PlantWarningListener {
     title.setStyle("-fx-font-size: 30px; -fx-font-weight: bold;");
 
     root.getChildren().add(title);
-
-    // Add image below the title
-    ImageView imageView = null;
-    try {
-      URL iconUrl = getClass().getResource("/plantcare/ControlInterface.png");
-      if (iconUrl != null) {
-        Image image = new Image(iconUrl.toExternalForm());
-        imageView = new ImageView(image);
-        imageView.setFitWidth(240);
-        imageView.setFitHeight(160);
-        root.getChildren().add(imageView);
-      } else {
-        log.warn("ControlInterface.png not found on classpath; skipping header image.");
-      }
-    } catch (Exception e) {
-      log.error("Failed to load ControlInterface.png: {}", e.getMessage());
-    }
 
     daySlider = new Slider(0, 6, 0);
     daySlider.setMajorTickUnit(1);
@@ -285,9 +270,16 @@ public class ControlInterface implements PlantWarningListener {
     warningTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 14;");
     warningBox.setSpacing(5);
 
+    // Create a ScrollPane to contain the warnings for a more compact view
+    ScrollPane warningScrollPane = new ScrollPane();
+    warningScrollPane.setContent(warningBox);
+    warningScrollPane.setFitToWidth(true);
+    warningScrollPane.setPrefHeight(100); // Fixed height for a compact look
+    warningScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+
     root.getChildren()
         .addAll(dayBox, timeBox, weatherBox, plantSelector, waterButton,
-            resetButton, warningTitle, warningBox);
+            resetButton, warningTitle, warningScrollPane); // Use the ScrollPane here
     refreshPlants();
   }
 
@@ -344,7 +336,7 @@ public class ControlInterface implements PlantWarningListener {
 
   /**
    * Refreshes the warning box in the UI by iterating through the warnings of all
-   * registered plants.
+   * registered plants. The display is now more compact.
    */
   private void refreshWarningBox() {
     warningBox.getChildren().clear();
@@ -352,16 +344,19 @@ public class ControlInterface implements PlantWarningListener {
     for (Map.Entry<Plant, List<String>> entry : lastWarningsMap.entrySet()) {
       if (!entry.getValue().isEmpty()) {
         allHealthy = false;
-        Label plantLabel = new Label("Warnings for " + entry.getKey().getName() + ":");
-        plantLabel.setStyle("-fx-font-weight: bold;");
-        warningBox.getChildren().add(plantLabel);
-        for (String warning : entry.getValue()) {
-          warningBox.getChildren().add(new Label("- " + warning));
-        }
+        // Build a single, compact string for all warnings for this plant
+        String plantName = entry.getKey().getName();
+        String compactWarnings = String.join(", ", entry.getValue());
+
+        Label warningLabel = new Label("Warnings for " + plantName + ": " + compactWarnings);
+        warningLabel.setStyle("-fx-text-fill: #e85f5f; -fx-font-weight: bold;"); // Add some styling
+        warningLabel.setWrapText(true); // Allow text to wrap if necessary
+        warningBox.getChildren().add(warningLabel);
       }
     }
     if (allHealthy) {
-      warningBox.getChildren().add(new Label("All plants are healthy."));
+      Label healthyLabel = new Label("All plants are healthy.");
+      warningBox.getChildren().add(healthyLabel);
     }
   }
 
