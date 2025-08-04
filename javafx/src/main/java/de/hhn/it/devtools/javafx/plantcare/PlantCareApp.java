@@ -4,11 +4,15 @@ import de.hhn.it.devtools.apis.plantcare.*;
 import de.hhn.it.devtools.components.plantcare.*;
 import javafx.application.Application;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Entry point for the Smart Plant Care UI.
  */
 public class PlantCareApp extends Application {
+
+  private static final Logger log = LoggerFactory.getLogger(PlantCareApp.class);
 
   @Override
   public void start(Stage primaryStage) {
@@ -45,6 +49,7 @@ public class PlantCareApp extends Application {
     cactus1.setCustomInstructions("Don't take the Cactus outside! It's very sensitive to water.");
 
     new MainView(primaryStage, demoControl, plantCareService);
+    log.info("PlantCare Application started successfully.");
   }
 
   public static void main(String[] args) {

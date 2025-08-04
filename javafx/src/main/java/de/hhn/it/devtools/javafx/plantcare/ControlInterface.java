@@ -96,6 +96,7 @@ public class ControlInterface {
       demoControlFacade.setDay(days[newVal.intValue()]);
       plantCareService.update();
       mainView.refreshCurrentScreen();
+      log.debug("User changed day to {}", newVal.intValue());
     });
 
     timeOfDaySlider = new Slider(0, 2, 0);
@@ -133,6 +134,7 @@ public class ControlInterface {
       demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
       plantCareService.update();
       mainView.refreshCurrentScreen();
+      log.debug("User changed time of day to {}", newVal.intValue());
     });
 
     weatherSlider = new Slider(0, 5, 2);
@@ -174,6 +176,7 @@ public class ControlInterface {
       Weather[] weathers = Weather.values();
       if (index >= 0 && index < weathers.length) {
         demoControlFacade.setWeather(weathers[index]);
+        log.debug("User changed weather to: {}", weathers[index]);
       }
     });
 
@@ -196,6 +199,7 @@ public class ControlInterface {
     Button waterButton = new Button("Water Plant");
     waterButton.setOnAction(e -> {
       Plant selected = plantSelector.getValue();
+      log.info("User initiated watering for plant: '{}'", selected.getName());
       if (selected != null) {
         if (selected.needsWatering()) {
           plantCareService.waterPlant(selected);
@@ -211,6 +215,7 @@ public class ControlInterface {
 
     Button resetButton = new Button("Reset Simulation");
     resetButton.setOnAction(e -> {
+      log.info("User clicked 'Reset Simulation'.");
       demoControlFacade.reset();
 
       List<Plant> all = new ArrayList<>(plantCareService.getAllPlants());
@@ -242,6 +247,9 @@ public class ControlInterface {
       tulip1.setImagePath("plantcare/tulip.png");
       cactus1.setImagePath("plantcare/cactus.png");
 
+      tulip1.setCustomInstructions("No Special Instructions.");
+      cactus1.setCustomInstructions("Don't take the Cactus outside! It's very sensitive to water.");
+
       daySlider.setValue(0);
       timeOfDaySlider.setValue(0);
       weatherSlider.setValue(2);
@@ -250,6 +258,7 @@ public class ControlInterface {
       mainView.refreshCurrentScreen();
       refreshPlants();
       mainView.showPlantOverview();
+      log.info("Reset succeeded.");
     });
 
 

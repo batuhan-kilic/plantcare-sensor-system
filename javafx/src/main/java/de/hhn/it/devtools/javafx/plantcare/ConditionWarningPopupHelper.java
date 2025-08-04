@@ -10,12 +10,16 @@ import java.util.List;
 import java.util.Map;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ConditionWarningPopupHelper implements PlantWarningListener {
 
   private static final long ALERT_COOLDOWN_MS = 10000;
+  private static final Logger log = LoggerFactory.getLogger(ConditionWarningPopupHelper.class);
 
-  private record AlertRecord(List<String> warnings, long timestamp) {}
+  private record AlertRecord(List<String> warnings, long timestamp) {
+  }
 
   private final Map<String, AlertRecord> lastAlerts = new HashMap<>();
 
@@ -36,6 +40,7 @@ public class ConditionWarningPopupHelper implements PlantWarningListener {
     if (previous == null) {
       if (!warnings.isEmpty()) {
         lastAlerts.put(plantId, new AlertRecord(warnings, now));
+        log.info("Displaying alert for plant '{}': {}", plant.getName(), warnings);
         showPopup(plant, warnings);
       }
     }
@@ -48,6 +53,11 @@ public class ConditionWarningPopupHelper implements PlantWarningListener {
 
       if (!warnings.isEmpty()) {
         showPopup(plant, warnings);
+        log.info("Displaying alert for plant '{}': {}", plant.getName(), warnings);
+      } else {
+        log.debug(
+            "Alert for plant '{}' suppressed. Reason: state unchanged and cooldown not elapsed.",
+            plant.getName());
       }
     }
   }

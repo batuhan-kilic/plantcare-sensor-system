@@ -5,8 +5,11 @@ import javafx.scene.Parent;
 import de.hhn.it.devtools.apis.plantcare.*;
 import de.hhn.it.devtools.components.plantcare.*;
 import de.hhn.it.devtools.javafx.plantcare.MainView;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class PlantCareController extends Controller {
+  private static final Logger log = LoggerFactory.getLogger(PlantCareController.class);
   private final Parent view;
 
   public PlantCareController() {
@@ -44,6 +47,7 @@ public class PlantCareController extends Controller {
 
     MainView mv = new MainView(demo, plantCareService);
     this.view = mv.getView();
+    log.info("PlantCare Application started successfully.");
   }
 
   /**

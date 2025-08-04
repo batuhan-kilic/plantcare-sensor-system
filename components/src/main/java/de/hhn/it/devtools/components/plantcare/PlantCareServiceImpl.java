@@ -66,13 +66,14 @@ public class PlantCareServiceImpl implements PlantCareService {
   @Override
   public void registerPlantWarningListener(PlantWarningListener listener) {
     warningListeners.add(Objects.requireNonNull(listener));
+    log.debug("Registered new PlantWarningListener: {}", listener.getClass().getSimpleName());
   }
 
   @Override
   public void registerPlant(Plant plant, Sensor moisture, Sensor temperature) {
     Objects.requireNonNull(plant, "Plant must not be null.");
     managedPlants.put(plant, new ManagedPlant(moisture, temperature));
-    log.debug("Registered plant {}", plant);
+    log.info("Registered plant {}", plant);
   }
 
   @Override
@@ -170,6 +171,7 @@ public class PlantCareServiceImpl implements PlantCareService {
 
   @Override
   public void simulate() {
+    log.debug("Simulation tick started for {} plants.", managedPlants.size());
     for (Map.Entry<Plant, ManagedPlant> entry : managedPlants.entrySet()) {
       Plant plant = entry.getKey();
       ManagedPlant mp = entry.getValue();
@@ -204,6 +206,7 @@ public class PlantCareServiceImpl implements PlantCareService {
 
         for (PlantWarningListener listener : warningListeners) {
           listener.onWarning(plant, messagesForListener);
+          log.info("Alert state for plant '{}' changed. Notifying listeners.", plant.getName());
         }
       }
     }
@@ -216,22 +219,24 @@ public class PlantCareServiceImpl implements PlantCareService {
     mp.moistureSensor.water(idealMoisture);
     plant.setMoistureLevel(mp.moistureSensor.getCurrentMoisture());
     mp.lastWatered = LocalDateTime.now();
-    log.info("Plant " + plant.getName() + " was watered");
+    log.info("Plant '{}' was watered. Moisture set to ideal value. ({}).", plant.getName(),
+        idealMoisture);
   }
 
   @Override
-  public void waterPlantTo(Plant plant, Integer value){
+  public void waterPlantTo(Plant plant, Integer value) {
     ManagedPlant mp = getManagedPlantOrThrow(plant);
     mp.moistureSensor.water(value);
     plant.setMoistureLevel(mp.moistureSensor.getCurrentMoisture());
     mp.lastWatered = LocalDateTime.now();
-    log.info("Plant " + plant.getName() + " was watered to " + value);
+    log.info("Plant '{}' was watered. Moisture set to {}.", plant.getName(),
+        plant.getMoistureLevel());
   }
 
   @Override
   public void removePlant(Plant plant) {
     managedPlants.remove(plant);
-    log.debug("Plant " + plant.getName() + " removed");
+    log.info("Plant removed: '{}'", plant.getName());
   }
 
   @Override
