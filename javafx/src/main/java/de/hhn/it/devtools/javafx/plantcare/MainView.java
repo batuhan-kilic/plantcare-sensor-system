@@ -98,6 +98,20 @@ public class MainView {
     lastPlant = plantName;
   }
 
+  /**
+   * Refreshes the currently displayed screen. This method is called by other components
+   * (like ControlInterface) to trigger a UI update after a change in the application state.
+   */
+  public void refreshCurrentScreen() {
+    ScreenType screen = getCurrentScreen();
+    switch (screen) {
+      case OVERVIEW -> showPlantOverview();
+      case ADDPLANT -> showAddPlantForm();
+      case DETAILS -> showPlantDetail(getLastPlant());
+      default -> showPlantOverview();
+    }
+  }
+
   public String getLastPlant() {
     return lastPlant;
   }

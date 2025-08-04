@@ -6,6 +6,7 @@ import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import de.hhn.it.devtools.apis.plantcare.PlantCondition;
 import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
+import de.hhn.it.devtools.apis.plantcare.PlantWarningListener;
 import de.hhn.it.devtools.apis.plantcare.Sensor;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -22,6 +23,8 @@ import org.slf4j.LoggerFactory;
 /**
  * Implementation of the {@link PlantCareService} interface.
  * Manages plants and their associated sensors, and simulates their environment.
+ * Now generates additional warnings for critical moisture levels (0% and 100%)
+ * and includes humorous English messages for all warnings.
  */
 public class PlantCareServiceImpl implements PlantCareService {
 
@@ -47,6 +50,7 @@ public class PlantCareServiceImpl implements PlantCareService {
   private final Map<Plant, ManagedPlant> managedPlants = new HashMap<>();
   private final SensorHistoryManager historyManager = new SensorHistoryManager();
   private final ScenarioController scenarioController;
+  private final List<PlantWarningListener> warningListeners = new ArrayList<>();
 
   public PlantCareServiceImpl(ScenarioController scenarioController) {
     this.scenarioController = Objects.requireNonNull(scenarioController);
@@ -54,6 +58,11 @@ public class PlantCareServiceImpl implements PlantCareService {
 
   public PlantCareServiceImpl() {
     this(new ScenarioController());
+  }
+
+  @Override
+  public void registerPlantWarningListener(PlantWarningListener listener) {
+    warningListeners.add(Objects.requireNonNull(listener));
   }
 
   @Override
@@ -76,22 +85,45 @@ public class PlantCareServiceImpl implements PlantCareService {
     return ideal.isWithinIdeal(current);
   }
 
+  /**
+   * Generates a list of warning messages for a plant based on its moisture level.
+   * This version includes specific warnings for 0% (death) and 100% (drowning) moisture,
+   * along with humorous English messages for all warnings.
+   *
+   * @param current the current condition
+   * @param ideal   the ideal condition range
+   * @return a list of warning strings
+   */
   @Override
   public List<String> getWarnings(PlantCondition current, IdealCondition ideal) {
     List<String> warnings = new ArrayList<>();
-    if (current.temperature() < ideal.minTemperature()) {
-      warnings.add("Temperature is too low.");
-    } else if (current.temperature() > ideal.maxTemperature()) {
-      warnings.add("Temperature is too high.");
+
+    // Check for critical moisture levels first with funny messages
+    if (current.moisture() <= 0.0) {
+      warnings.add("The plant has departed to the great garden in the sky. RIP.");
+      return warnings;
+    } else if (current.moisture() >= 100.0) {
+      warnings.add("Careful, this plant is drowning! It's like a fish out of water... or water in a fish.");
+      return warnings;
     }
+
+    // Check for non-critical moisture levels with funny messages
     if (current.moisture() < ideal.idealMoisture() - 10) {
-      warnings.add("Soil moisture is too low.");
+      warnings.add("This plant is a bit thirsty. Maybe it's time for a drink?");
     } else if (current.moisture() > ideal.idealMoisture() + 10) {
-      warnings.add("Soil moisture is too high.");
+      warnings.add("Whoa! This plant is getting a little too soggy. Back away from the watering can!");
     }
+
     return warnings;
   }
 
+  /**
+   * Generates a list of care tips for a plant based on its current condition and last watering time.
+   * The care tips now reflect the new English warnings.
+   *
+   * @param plant the plant to generate tips for
+   * @return a list of care tips strings
+   */
   @Override
   public List<String> getCareTips(Plant plant) {
     ManagedPlant managedPlant = getManagedPlantOrThrow(plant);
@@ -102,19 +134,17 @@ public class PlantCareServiceImpl implements PlantCareService {
 
     for (String warning : warnings) {
       switch (warning) {
-        case "Soil moisture is too low.":
-          tips.add("Water the plant.");
+        case "This plant is a bit thirsty. Maybe it's time for a drink?":
+          tips.add("Give the plant a good watering.");
           break;
-        case "Soil moisture is too high.":
-          tips.add("Soil is too moist. "
-              + "Avoid overwatering.");
+        case "Whoa! This plant is getting a little too soggy. Back away from the watering can!":
+          tips.add("Let the soil dry out a bit. Step away from the watering can.");
           break;
-        case "Temperature is too low.":
-          tips.add("Move the plant to a warmer location.");
+        case "The plant has departed to the great garden in the sky. RIP.":
+          tips.add("It's too late. Maybe a new plant would be a good idea?");
           break;
-        case "Temperature is too high.":
-          tips.add("Move the plant to "
-              + "a cooler location.");
+        case "Careful, this plant is drowning! It's like a fish out of water... or water in a fish.":
+          tips.add("Stop watering immediately! Try to let the soil drain and dry out.");
           break;
         default:
           break;
@@ -153,6 +183,13 @@ public class PlantCareServiceImpl implements PlantCareService {
       historyManager.recordMoisture(entry.getKey(), newMoisture);
 
       mp.temperatureSensor.generateData();
+
+      // Check for warnings and notify listeners
+      Plant plant = entry.getKey();
+      List<String> warnings = getWarnings(getCurrentCondition(plant), parseIdealCondition(plant.getSpecies()));
+      for (PlantWarningListener listener : warningListeners) {
+        listener.onWarning(plant, warnings);
+      }
     }
   }
 
