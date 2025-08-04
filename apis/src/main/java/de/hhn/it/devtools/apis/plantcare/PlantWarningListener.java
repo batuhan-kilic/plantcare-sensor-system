@@ -3,14 +3,14 @@ package de.hhn.it.devtools.apis.plantcare;
 import java.util.List;
 
 /**
- * Listener‑Interface, das benachrichtigt wird, sobald eine Pflanze Warnungen erzeugt.
+ * Listener interface that gets notified when a plant generates warnings.
  */
 public interface PlantWarningListener {
     /**
-     * Wird aufgerufen, wenn für die angegebene Pflanze mindestens eine Warnung vorliegt.
+     * Called when one or more warnings are triggered for the given plant.
      *
-     * @param plant    die Pflanze, die betroffen ist
-     * @param warnings die Liste der generierten Warntextzeilen
+     * @param plant    the plant that generated the warnings
+     * @param warnings the list of generated warning messages
      */
     void onWarning(Plant plant, List<String> warnings);
 }

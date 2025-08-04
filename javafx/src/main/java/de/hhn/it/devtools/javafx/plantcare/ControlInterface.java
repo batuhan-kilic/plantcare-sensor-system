@@ -2,18 +2,15 @@ package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.CareWarningType;
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
-import de.hhn.it.devtools.apis.plantcare.IdealCondition;
 import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
-import de.hhn.it.devtools.apis.plantcare.PlantCondition;
 import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
 import de.hhn.it.devtools.apis.plantcare.Weather;
 import de.hhn.it.devtools.components.plantcare.MoistureSensor;
 import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

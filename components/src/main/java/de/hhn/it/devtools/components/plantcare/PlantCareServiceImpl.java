@@ -261,6 +261,10 @@ public class PlantCareServiceImpl implements PlantCareService {
     return PlantCareService.super.getPlants();
   }
 
+  /**
+   * Triggers a simulation update for all managed plants.
+   * This will update sensor data and notify listeners of any changes.
+   */
   @Override
   public void update() {
     simulate();

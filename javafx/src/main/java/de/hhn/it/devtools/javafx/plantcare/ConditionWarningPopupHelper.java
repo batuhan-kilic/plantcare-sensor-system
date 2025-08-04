@@ -1,10 +1,7 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.Plant;
-import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import de.hhn.it.devtools.apis.plantcare.PlantWarningListener;
-import de.hhn.it.devtools.components.plantcare.PlantConditionMonitoringService;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,14 +10,25 @@ import javafx.scene.control.Alert;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Handles the display of warning alerts for plants in the UI.
+ * Implements the PlantWarningListener to receive warning updates and
+ * shows pop-up alerts with throttling to avoid excessive notifications.
+ */
 public class ConditionWarningPopupHelper implements PlantWarningListener {
 
   private static final long ALERT_COOLDOWN_MS = 15000;
   private static final Logger log = LoggerFactory.getLogger(ConditionWarningPopupHelper.class);
 
+  /**
+   * Holds the last warning messages and the timestamp of when they were shown.
+   */
   private record AlertRecord(List<String> warnings, long timestamp) {
   }
 
+  /**
+   * Keeps track of the last shown alerts for each plant using the plant's name as a key.
+   */
   private final Map<String, AlertRecord> lastAlerts = new HashMap<>();
 
   /**
