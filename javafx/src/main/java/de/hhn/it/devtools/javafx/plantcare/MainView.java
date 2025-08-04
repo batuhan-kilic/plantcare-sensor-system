@@ -112,6 +112,7 @@ public class MainView {
     }
 
     controlInterface.refreshPlants();
+    controlInterface.updateWarningsDisplay();
     currentScreen = screen;
   }
 

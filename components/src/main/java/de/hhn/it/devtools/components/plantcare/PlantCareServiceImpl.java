@@ -117,6 +117,21 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
+   * Simple alternative to generate a list of care tips.
+   * Takes a plant instead of ideal values to be used in the UI layer.
+   *
+   * @param plant the plant to check
+   * @return a list of CareWarningType enums representing the issues
+   */
+  @Override
+  public List<CareWarningType> getWarnings(Plant plant) {
+    PlantCondition current = getCurrentCondition(plant);
+    IdealCondition ideal = parseIdealCondition(plant.getSpecies());
+
+    return getWarnings(current, ideal);
+  }
+
+  /**
    * Generates a list of care tips for a plant based on its current condition.
    *
    * @param plant the plant to generate tips for

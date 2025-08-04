@@ -174,8 +174,6 @@ public class ControlInterface {
       Weather[] weathers = Weather.values();
       if (index >= 0 && index < weathers.length) {
         demoControlFacade.setWeather(weathers[index]);
-        plantCareService.update();
-        mainView.refreshCurrentScreen();
       }
     });
 
@@ -295,15 +293,7 @@ public class ControlInterface {
     boolean hasWarnings = false;
 
     for (Plant plant : plantCareService.getAllPlants()) {
-      PlantCondition current = plantCareService.getCurrentCondition(plant);
-      PlantSpecies species = plant.getSpecies();
-      IdealCondition ideal = new IdealCondition(
-          species.getMinIdealTemperature(),
-          species.getMaxIdealTemperature(),
-          species.getIdealMoisture()
-      );
-
-      List<CareWarningType> warnings = plantCareService.getWarnings(current, ideal);
+      List<CareWarningType> warnings = plantCareService.getWarnings(plant);
 
       if (!warnings.isEmpty()) {
         hasWarnings = true;

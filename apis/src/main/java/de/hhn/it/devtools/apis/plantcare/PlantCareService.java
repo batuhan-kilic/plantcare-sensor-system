@@ -46,6 +46,15 @@ public interface PlantCareService {
   List<CareWarningType> getWarnings(PlantCondition current, IdealCondition ideal);
 
   /**
+   * Simple alternative to generate a list of care tips.
+   * Takes a plant instead of ideal values to be used in the UI layer.
+   *
+   * @param plant the plant to check
+   * @return a list of CareWarningType enums representing the issues
+   */
+  List<CareWarningType> getWarnings(Plant plant);
+
+  /**
    * Returns a list of care tips for a specific plant.
    *
    * @param plant the requested plant
