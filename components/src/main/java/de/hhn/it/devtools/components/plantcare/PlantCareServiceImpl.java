@@ -336,9 +336,9 @@ public class PlantCareServiceImpl implements PlantCareService {
     double maxTemperature = ideal.maxTemperature();
     double idealMoisture = ideal.idealMoisture();
 
-    if (moisture <= 1.0 && idealMoisture != 0.0) {
+    if (moisture <= 2.0 && !(idealMoisture <= 2.0)) {
       return Optional.of(AlertType.TOO_DRY);
-    } else if (moisture >= 99.0 && idealMoisture != 100.0) {
+    } else if (moisture >= 98.0 && !(idealMoisture >= 99.0)) {
       return Optional.of(AlertType.DROWNING);
     } else if (temp <= -60.0 && minTemperature <= -60.0) {
       return Optional.of(AlertType.ICE_AGE);

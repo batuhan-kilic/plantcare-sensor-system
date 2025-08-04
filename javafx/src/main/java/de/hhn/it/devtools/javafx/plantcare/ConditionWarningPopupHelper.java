@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 
 public class ConditionWarningPopupHelper implements PlantWarningListener {
 
-  private static final long ALERT_COOLDOWN_MS = 10000;
+  private static final long ALERT_COOLDOWN_MS = 15000;
   private static final Logger log = LoggerFactory.getLogger(ConditionWarningPopupHelper.class);
 
   private record AlertRecord(List<String> warnings, long timestamp) {
