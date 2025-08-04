@@ -262,8 +262,8 @@ public class PlantCareServiceImpl implements PlantCareService {
    */
   private IdealCondition parseIdealCondition(PlantSpecies sp) {
     return new IdealCondition(
-        sp.getMinIdealTemperature(),
         sp.getMaxIdealTemperature(),
+        sp.getMinIdealTemperature(),
         sp.getIdealMoisture()
     );
   }
